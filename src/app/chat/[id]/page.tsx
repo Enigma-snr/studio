@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { ArrowLeft, Phone, Video } from 'lucide-react';
 import Link from 'next/link';
 import { ChatMessages } from '@/components/chat/chat-messages';
@@ -13,7 +13,9 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import type { Message } from '@/lib/types';
 import { useAuth } from '@/contexts/auth-context';
 
-export default function SingleChatPage({ params: { id } }: { params: { id: string } }) {
+export default function SingleChatPage() {
+  const params = useParams();
+  const id = params.id as string;
   const { user } = useAuth();
   const conversation = mockConversations.find(
     (c) => c.id === id

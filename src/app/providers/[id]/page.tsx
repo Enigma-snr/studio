@@ -1,20 +1,20 @@
+'use client';
+
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { mockProviders } from '@/lib/mock-data';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { MessageSquare, Star, MapPin, CheckCircle, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { placeholderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
 
-export default function ProviderProfilePage({
-  params,
-}: {
-  params: { id: string };
-}) {
-  const provider = mockProviders.find((p) => p.id === params.id);
+export default function ProviderProfilePage() {
+  const params = useParams();
+  const id = params.id as string;
+  const provider = mockProviders.find((p) => p.id === id);
 
   if (!provider) {
     notFound();
