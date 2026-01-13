@@ -13,8 +13,7 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import type { Message } from '@/lib/types';
 import { useAuth } from '@/contexts/auth-context';
 
-export default function SingleChatPage({ params }: { params: { id: string } }) {
-  const id = params.id;
+export default function SingleChatPage({ params: { id } }: { params: { id: string } }) {
   const { user } = useAuth();
   const conversation = mockConversations.find(
     (c) => c.id === id
