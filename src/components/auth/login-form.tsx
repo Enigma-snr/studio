@@ -50,6 +50,7 @@ export function LoginForm() {
         description: 'Welcome back!',
       });
       router.push('/dashboard');
+      router.refresh(); // Force a refresh to ensure state is up-to-date
     } catch (error) {
       toast({
         variant: 'destructive',
