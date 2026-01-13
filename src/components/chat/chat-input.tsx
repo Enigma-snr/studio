@@ -1,13 +1,28 @@
 'use client';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Paperclip, SendHorizonal } from 'lucide-react';
 
-export function ChatInput() {
+interface ChatInputProps {
+    onSendMessage: (message: string) => void;
+}
+
+export function ChatInput({ onSendMessage }: ChatInputProps) {
+    const [inputValue, setInputValue] = useState('');
+
+    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (inputValue.trim()) {
+            onSendMessage(inputValue.trim());
+            setInputValue('');
+        }
+    };
+
   return (
     <div className="p-3 border-t bg-background">
-        <form className="flex items-center gap-2">
-          <Button variant="ghost" size="icon">
+        <form className="flex items-center gap-2" onSubmit={handleSubmit}>
+          <Button variant="ghost" size="icon" type="button">
             <Paperclip className="h-5 w-5" />
           </Button>
           <Input
@@ -15,6 +30,8 @@ export function ChatInput() {
             name="message"
             placeholder="Type a message..."
             className="flex-1"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
           />
           <Button type="submit" size="icon">
             <SendHorizonal className="h-5 w-5" />

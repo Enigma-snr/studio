@@ -1,3 +1,6 @@
+'use client';
+
+import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { notFound } from 'next/navigation';
@@ -7,8 +10,11 @@ import { ChatMessages } from '@/components/chat/chat-messages';
 import { ChatInput } from '@/components/chat/chat-input';
 import { mockConversations } from '@/lib/mock-data';
 import { placeholderImages } from '@/lib/placeholder-images';
+import type { Message } from '@/lib/types';
+import { useAuth } from '@/contexts/auth-context';
 
 export default function SingleChatPage({ params }: { params: { id: string } }) {
+  const { user } = useAuth();
   const conversation = mockConversations.find(
     (c) => c.id === params.id
   );
@@ -17,7 +23,22 @@ export default function SingleChatPage({ params }: { params: { id: string } }) {
     notFound();
   }
 
+  const [messages, setMessages] = useState<Message[]>(conversation.messages);
+
   const userImage = placeholderImages.find(p => p.id === conversation.userId);
+
+  const handleSendMessage = (text: string) => {
+    if (!user) return;
+
+    const newMessage: Message = {
+      id: `msg-${Date.now()}`,
+      text,
+      senderId: user.uid,
+      senderName: user.displayName || 'Me',
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    };
+    setMessages([...messages, newMessage]);
+  };
 
   return (
     <div className="flex flex-col h-full bg-card">
@@ -50,9 +71,9 @@ export default function SingleChatPage({ params }: { params: { id: string } }) {
         </div>
       </header>
 
-      <ChatMessages messages={conversation.messages} />
+      <ChatMessages messages={messages} />
 
-      <ChatInput />
+      <ChatInput onSendMessage={handleSendMessage} />
     </div>
   );
 }
