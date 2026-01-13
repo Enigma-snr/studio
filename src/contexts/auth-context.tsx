@@ -7,7 +7,7 @@ import { placeholderImages } from '@/lib/placeholder-images';
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => void;
+  login: (email: string, password: string, role: UserRole) => void;
   signup: (name: string, email: string, password: string, role: UserRole) => void;
   logout: () => void;
 }
@@ -19,28 +19,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Simulate checking for an authenticated user
-    const timer = setTimeout(() => {
-        // To test with a logged in user, uncomment the below lines
-        const userImage = placeholderImages.find(p => p.id === 'user-2');
-        setUser({
-            uid: 'customer-uid',
-            displayName: 'Tom Cook',
-            email: 'tom.cook@example.com',
-            photoURL: userImage?.imageUrl ?? '',
-            role: 'customer',
-        });
-        setLoading(false);
-    }, 500);
-
-    return () => clearTimeout(timer);
+    // This is a simulation. In a real app, you'd check for a session.
+    setLoading(false);
   }, []);
 
-  const login = (email: string, password: string) => {
+  const login = (email: string, password: string, role: UserRole) => {
     setLoading(true);
     // Simulate login
     const userImage = placeholderImages.find(p => p.id === 'user-2');
-    const role = email.includes('provider') ? 'provider' : 'customer';
     setUser({
         uid: role === 'provider' ? 'provider-uid' : 'customer-uid',
         displayName: 'Test User',
