@@ -14,9 +14,10 @@ import type { Message } from '@/lib/types';
 import { useAuth } from '@/contexts/auth-context';
 
 export default function SingleChatPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const { user } = useAuth();
   const conversation = mockConversations.find(
-    (c) => c.id === params.id
+    (c) => c.id === id
   );
 
   if (!conversation) {
