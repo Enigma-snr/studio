@@ -17,6 +17,10 @@ export default function DashboardClient() {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
 
   const filteredProviders = mockProviders.filter((provider) => {
+    if (!provider || !provider.name) {
+      return false;
+    }
+
     const matchesCategory =
       selectedCategory === 'All' || provider.category === selectedCategory;
     const matchesSearch =

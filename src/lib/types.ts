@@ -3,6 +3,7 @@ export type UserRole = 'customer' | 'provider';
 export interface BaseUser {
   uid: string;
   email: string;
+  name: string;
   displayName: string;
   photoURL: string;
   role: UserRole;
