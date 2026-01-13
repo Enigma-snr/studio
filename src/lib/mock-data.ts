@@ -1,4 +1,4 @@
-import type { Provider, Conversation } from './types';
+import type { Provider, Conversation, Customer } from './types';
 
 export const mockProviders: Provider[] = [
   {
@@ -97,6 +97,25 @@ export const mockProviders: Provider[] = [
     specialties: ['Landscape Design', 'Lawn Maintenance', 'Planting & Weeding', 'Garden Bed Creation'],
     phoneNumber: '678-901-2345',
   },
+];
+
+export const mockCustomers: Customer[] = [
+  {
+    uid: 'customer-1-uid',
+    name: 'Tom Customer',
+    displayName: 'Tom Customer',
+    email: 'tom.c@example.com',
+    photoURL: '/avatars/user-1.jpg',
+    role: 'customer',
+  },
+  {
+    uid: 'customer-2-uid',
+    name: 'Samantha User',
+    displayName: 'Samantha User',
+    email: 'sam.u@example.com',
+    photoURL: '/avatars/user-2.jpg',
+    role: 'customer',
+  }
 ];
 
 export const mockConversations: Conversation[] = [
