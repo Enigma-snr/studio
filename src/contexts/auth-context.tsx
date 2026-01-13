@@ -22,7 +22,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Simulate checking for an authenticated user
     const timer = setTimeout(() => {
         // To test with a logged in user, uncomment the below lines
-        /*
         const userImage = placeholderImages.find(p => p.id === 'user-2');
         setUser({
             uid: 'customer-uid',
@@ -31,7 +30,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             photoURL: userImage?.imageUrl ?? '',
             role: 'customer',
         });
-        */
         setLoading(false);
     }, 500);
 
