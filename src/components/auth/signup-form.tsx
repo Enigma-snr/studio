@@ -47,9 +47,7 @@ export function SignUpForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      // In a real app, you'd call a Firebase function here.
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      signup(values.name, values.email, values.password, values.role);
+      await signup(values.name, values.email, values.password, values.role);
       toast({
         title: 'Account Created',
         description: "You've been successfully signed up.",

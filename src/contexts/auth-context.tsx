@@ -7,8 +7,8 @@ import { placeholderImages } from '@/lib/placeholder-images';
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string, role: UserRole) => void;
-  signup: (name: string, email: string, password: string, role: UserRole) => void;
+  login: (email: string, password: string, role: UserRole) => Promise<void>;
+  signup: (name: string, email: string, password: string, role: UserRole) => Promise<void>;
   logout: () => void;
 }
 
@@ -19,39 +19,50 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // This is a simulation. In a real app, you'd check for a session.
+    // Simulate checking for an existing session
+    const storedUser = sessionStorage.getItem('user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
     setLoading(false);
   }, []);
 
-  const login = (email: string, password: string, role: UserRole) => {
+  const login = async (email: string, password: string, role: UserRole) => {
     setLoading(true);
-    // Simulate login
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
     const userImage = placeholderImages.find(p => p.id === 'user-2');
-    setUser({
+    const loggedInUser: User = {
         uid: role === 'provider' ? 'provider-uid' : 'customer-uid',
-        displayName: 'Test User',
+        displayName: role === 'provider' ? 'Test Provider' : 'Test Customer',
         email,
         photoURL: userImage?.imageUrl ?? '',
         role: role,
-    });
+    };
+    sessionStorage.setItem('user', JSON.stringify(loggedInUser));
+    setUser(loggedInUser);
     setLoading(false);
   };
 
-  const signup = (name: string, email: string, password: string, role: UserRole) => {
+  const signup = async (name: string, email: string, password: string, role: UserRole) => {
     setLoading(true);
-    // Simulate signup
-     const userImage = placeholderImages.find(p => p.id === 'user-2');
-    setUser({
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    const userImage = placeholderImages.find(p => p.id === 'user-2');
+    const newUser: User = {
         uid: role === 'provider' ? 'provider-uid' : 'customer-uid',
         displayName: name,
         email,
         photoURL: userImage?.imageUrl ?? '',
         role,
-    });
+    };
+    sessionStorage.setItem('user', JSON.stringify(newUser));
+    setUser(newUser);
     setLoading(false);
   };
 
   const logout = () => {
+    sessionStorage.removeItem('user');
     setUser(null);
   };
 

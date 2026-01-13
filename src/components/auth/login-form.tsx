@@ -44,8 +44,7 @@ export function LoginForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      login(values.email, values.password, values.role);
+      await login(values.email, values.password, values.role);
       toast({
         title: 'Login Successful',
         description: 'Welcome back!',
