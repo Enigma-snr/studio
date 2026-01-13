@@ -21,6 +21,7 @@ export interface Provider extends BaseUser {
   reviews: number;
   bio: string;
   specialties: string[];
+  phoneNumber?: string;
 }
 
 export type User = Customer | Provider;

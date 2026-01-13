@@ -15,6 +15,7 @@ export const mockProviders: Provider[] = [
     reviews: 124,
     bio: 'Licensed and insured plumber with over 15 years of experience in both residential and commercial plumbing. No job is too big or too small. Customer satisfaction is my top priority.',
     specialties: ['Leak Detection', 'Drain Cleaning', 'Water Heater Repair', 'Pipe Installation'],
+    phoneNumber: '123-456-7890',
   },
   {
     id: 'electrician-1',
@@ -30,6 +31,7 @@ export const mockProviders: Provider[] = [
     reviews: 210,
     bio: 'Certified master electrician specializing in smart home installations and energy-efficient solutions. Committed to providing safe, reliable, and high-quality electrical work.',
     specialties: ['Residential Wiring', 'Panel Upgrades', 'Smart Home Setup', 'EV Charger Installation'],
+    phoneNumber: '234-567-8901',
   },
   {
     id: 'hvac-1',
@@ -45,6 +47,7 @@ export const mockProviders: Provider[] = [
     reviews: 95,
     bio: 'Your local expert for all heating, ventilation, and air conditioning needs. I provide fast, friendly service and focus on long-term solutions, not quick fixes.',
     specialties: ['AC Repair', 'Furnace Installation', 'Duct Cleaning', 'Thermostat Configuration'],
+    phoneNumber: '345-678-9012',
   },
     {
     id: 'carpenter-1',
@@ -60,6 +63,7 @@ export const mockProviders: Provider[] = [
     reviews: 150,
     bio: 'Detail-oriented carpenter with a passion for custom woodwork and cabinetry. I bring craftsmanship and precision to every project, from framing to finishing touches.',
     specialties: ['Custom Cabinets', 'Deck Building', 'Trim & Molding', 'Furniture Repair'],
+    phoneNumber: '456-789-0123',
   },
   {
     id: 'painter-1',
@@ -75,6 +79,7 @@ export const mockProviders: Provider[] = [
     reviews: 88,
     bio: 'Professional interior and exterior painter dedicated to transforming spaces with color. I use only high-quality paints and materials for a lasting, beautiful finish.',
     specialties: ['Interior Painting', 'Exterior Painting', 'Drywall Repair', 'Cabinet Refinishing'],
+    phoneNumber: '567-890-1234',
   },
   {
     id: 'gardener-1',
@@ -90,6 +95,7 @@ export const mockProviders: Provider[] = [
     reviews: 112,
     bio: 'Experienced gardener and landscape designer. I create and maintain beautiful, sustainable outdoor spaces that you can enjoy year-round.',
     specialties: ['Landscape Design', 'Lawn Maintenance', 'Planting & Weeding', 'Garden Bed Creation'],
+    phoneNumber: '678-901-2345',
   },
 ];
 

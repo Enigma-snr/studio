@@ -24,6 +24,7 @@ import { PhotoUploader } from './photo-uploader';
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name is too short.' }),
   email: z.string().email(),
+  phoneNumber: z.string().optional(),
   category: z.string().min(1, { message: 'Category is required.' }),
   location: z.string().min(1, { message: 'Location is required.' }),
   bio: z.string().max(500, { message: 'Bio cannot exceed 500 characters.' }),
@@ -43,6 +44,7 @@ export function ProfileForm({ provider }: ProfileFormProps) {
     defaultValues: {
       name: provider.name,
       email: provider.email,
+      phoneNumber: provider.phoneNumber || '',
       category: provider.category,
       location: provider.location,
       bio: provider.bio,
@@ -98,6 +100,19 @@ export function ProfileForm({ provider }: ProfileFormProps) {
                 <FormMessage />
                 </FormItem>
             )}
+            />
+             <FormField
+              control={form.control}
+              name="phoneNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Phone Number</FormLabel>
+                  <FormControl>
+                    <Input type="tel" placeholder="e.g., 123-456-7890" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
             <FormField
             control={form.control}

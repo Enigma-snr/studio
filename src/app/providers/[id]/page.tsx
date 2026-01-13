@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { mockProviders } from '@/lib/mock-data';
 import { notFound } from 'next/navigation';
-import { MessageSquare, Star, MapPin, CheckCircle } from 'lucide-react';
+import { MessageSquare, Star, MapPin, CheckCircle, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { placeholderImages } from '@/lib/placeholder-images';
 import Image from 'next/image';
@@ -61,11 +61,20 @@ export default function ProviderProfilePage({
                   </div>
                 </div>
               </div>
-              <Button asChild size="lg" className="mt-4 sm:mt-0 sm:ml-4 flex-shrink-0">
-                <Link href={`/chat/${provider.id}`}>
-                  <MessageSquare className="mr-2 h-5 w-5" /> Chat with Me
-                </Link>
-              </Button>
+              <div className="flex items-center gap-2 mt-4 sm:mt-0 sm:ml-4 flex-shrink-0">
+                {provider.phoneNumber && (
+                   <Button asChild size="lg" variant="outline">
+                    <a href={`tel:${provider.phoneNumber}`}>
+                      <Phone className="mr-2 h-5 w-5" /> Call
+                    </a>
+                  </Button>
+                )}
+                <Button asChild size="lg">
+                  <Link href={`/chat/${provider.id}`}>
+                    <MessageSquare className="mr-2 h-5 w-5" /> Chat
+                  </Link>
+                </Button>
+              </div>
             </div>
 
             <div className="mt-8 space-y-6">
