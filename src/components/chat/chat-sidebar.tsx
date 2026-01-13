@@ -35,45 +35,45 @@ export function ChatSidebar({ conversations }: ChatSidebarProps) {
             const isActive = pathname === `/chat/${convo.id}`;
             const userImage = placeholderImages.find(p => p.id === convo.userId);
             return (
-              <Link key={convo.id} href={`/chat/${convo.id}`} legacyBehavior>
-                <a
-                  className={cn(
-                    'flex items-center gap-3 p-3 mx-2 my-1 rounded-lg transition-colors',
-                    isActive
-                      ? 'bg-primary text-primary-foreground'
-                      : 'hover:bg-muted'
-                  )}
-                >
-                  <Avatar>
-                    {userImage && <AvatarImage src={userImage.imageUrl} alt={convo.userName} />}
-                    <AvatarFallback>{convo.userName.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <div className="flex-1 overflow-hidden">
-                    <div className="flex justify-between items-baseline">
-                      <p className="font-semibold truncate">
-                        {convo.userName}
-                      </p>
-                      <p
-                        className={cn(
-                          'text-xs',
-                          isActive ? 'text-primary-foreground/70' : 'text-muted-foreground'
-                        )}
-                      >
-                        {convo.lastMessageTime}
-                      </p>
-                    </div>
+              <Link
+                key={convo.id}
+                href={`/chat/${convo.id}`}
+                className={cn(
+                  'flex items-center gap-3 p-3 mx-2 my-1 rounded-lg transition-colors',
+                  isActive
+                    ? 'bg-primary text-primary-foreground'
+                    : 'hover:bg-muted'
+                )}
+              >
+                <Avatar>
+                  {userImage && <AvatarImage src={userImage.imageUrl} alt={convo.userName} />}
+                  <AvatarFallback>{convo.userName.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1 overflow-hidden">
+                  <div className="flex justify-between items-baseline">
+                    <p className="font-semibold truncate">
+                      {convo.userName}
+                    </p>
                     <p
                       className={cn(
-                        'text-sm truncate',
-                        isActive
-                          ? 'text-primary-foreground/90'
-                          : 'text-muted-foreground'
+                        'text-xs',
+                        isActive ? 'text-primary-foreground/70' : 'text-muted-foreground'
                       )}
                     >
-                      {convo.lastMessage}
+                      {convo.lastMessageTime}
                     </p>
                   </div>
-                </a>
+                  <p
+                    className={cn(
+                      'text-sm truncate',
+                      isActive
+                        ? 'text-primary-foreground/90'
+                        : 'text-muted-foreground'
+                    )}
+                  >
+                    {convo.lastMessage}
+                  </p>
+                </div>
               </Link>
             );
           })}
