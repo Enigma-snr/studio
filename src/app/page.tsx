@@ -1,145 +1,28 @@
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { SERVICE_CATEGORIES } from '@/lib/constants';
-import { ArrowRight, CheckCircle, MessageSquare, Search } from 'lucide-react';
-import Image from 'next/image';
+
+import { LoginForm } from '@/components/auth/login-form';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import Link from 'next/link';
-import { placeholderImages } from '@/lib/placeholder-images';
 
-export default function LandingPage() {
-  const heroImage = placeholderImages.find((img) => img.id === 'hero');
-
+export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-dvh">
-      <main className="flex-1">
-        <section className="w-full pt-12 md:pt-24 lg:pt-32">
-          <div className="container px-4 md:px-6 space-y-10 xl:space-y-16">
-            <div className="grid max-w-[1300px] mx-auto gap-4 px-4 sm:px-6 md:px-10 md:grid-cols-2 md:gap-16">
-              <div className="flex flex-col justify-center space-y-4">
-                <h1 className="lg:leading-tighter text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl xl:text-[3.4rem] 2xl:text-[3.75rem] font-headline">
-                  Find Trusted Service Pros, Instantly.
-                </h1>
-                <p className="max-w-[700px] text-muted-foreground md:text-xl">
-                  ProConnect Hub is the easiest way to find, chat with, and hire
-                  local service professionals. From plumbers to electricians, your
-                  next trusted pro is just a click away.
-                </p>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg">
-                    <Link href="/dashboard">
-                      Get Started <ArrowRight className="ml-2 h-5 w-5" />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-              <div className="relative">
-                {heroImage && (
-                  <Image
-                    src={heroImage.imageUrl}
-                    alt={heroImage.description}
-                    width={600}
-                    height={400}
-                    priority
-                    data-ai-hint={heroImage.imageHint}
-                    className="mx-auto aspect-video overflow-hidden rounded-xl object-cover"
-                  />
-                )}
-              </div>
-            </div>
+    <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] p-4">
+      <Card className="w-full max-w-md mx-auto">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl font-headline">Welcome to ProConnect Hub</CardTitle>
+          <CardDescription>
+            Sign in to connect with service professionals.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <LoginForm />
+          <div className="mt-4 text-center text-sm">
+            Don&apos;t have an account?{' '}
+            <Link href="/signup" className="underline text-primary">
+              Sign up
+            </Link>
           </div>
-        </section>
-
-        <section className="w-full py-12 md:py-24 lg:py-32">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">
-                  Service Categories
-                </div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">
-                  Whatever you need, we've got a pro.
-                </h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Browse our categories to find the perfect professional for
-                  your job.
-                </p>
-              </div>
-            </div>
-            <div className="mx-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6 py-12">
-              {SERVICE_CATEGORIES.map((category) => (
-                <Link key={category.id} href="/dashboard">
-                  <Card className="h-full hover:shadow-lg transition-shadow duration-300 group">
-                    <CardContent className="flex flex-col items-center justify-center p-6 gap-4">
-                      <category.icon className="h-10 w-10 text-primary transition-transform group-hover:scale-110" />
-                      <span className="text-sm font-medium text-center">
-                        {category.name}
-                      </span>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="w-full py-12 md:py-24 lg:py-32 bg-muted">
-          <div className="container grid items-center justify-center gap-4 px-4 text-center md:px-6">
-            <div className="space-y-3">
-              <h2 className="text-3xl font-bold tracking-tighter md:text-4xl/tight font-headline">
-                A Better Way to Hire
-              </h2>
-              <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                Our platform is designed to make your life easier. Here's how.
-              </p>
-            </div>
-            <div className="mx-auto w-full max-w-4xl grid grid-cols-1 sm:grid-cols-3 gap-8 pt-8">
-              <div className="flex flex-col items-center gap-2">
-                <Search className="h-12 w-12 text-primary" />
-                <h3 className="text-lg font-bold">Effortless Search</h3>
-                <p className="text-sm text-muted-foreground">
-                  Quickly find pros with powerful search and filters.
-                </p>
-              </div>
-              <div className="flex flex-col items-center gap-2">
-                <MessageSquare className="h-12 w-12 text-primary" />
-                <h3 className="text-lg font-bold">Direct Chat</h3>
-                <p className="text-sm text-muted-foreground">
-                  Communicate in real-time before you commit.
-                </p>
-              </div>
-              <div className="flex flex-col items-center gap-2">
-                <CheckCircle className="h-12 w-12 text-primary" />
-                <h3 className="text-lg font-bold">Verified Pros</h3>
-                <p className="text-sm text-muted-foreground">
-                  Connect with rated and reviewed professionals.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">
-          &copy; {new Date().getFullYear()} ProConnect Hub. All rights reserved.
-        </p>
-        <nav className="sm:ml-auto flex gap-4 sm:gap-6">
-          <Link
-            href="#"
-            className="text-xs hover:underline underline-offset-4"
-            prefetch={false}
-          >
-            Terms of Service
-          </Link>
-          <Link
-            href="#"
-            className="text-xs hover:underline underline-offset-4"
-            prefetch={false}
-          >
-            Privacy
-          </Link>
-        </nav>
-      </footer>
+        </CardContent>
+      </Card>
     </div>
   );
 }

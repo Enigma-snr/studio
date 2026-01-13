@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useAuth } from '@/contexts/auth-context';
@@ -22,7 +23,7 @@ export default function AuthGuard({
     if (loading) return;
 
     if (!user) {
-      router.push('/login');
+      router.push('/');
       return;
     }
 
