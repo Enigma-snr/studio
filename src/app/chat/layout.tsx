@@ -9,7 +9,7 @@ export default function ChatLayout({
 }) {
   return (
     <AuthGuard>
-      <div className="h-[calc(100vh-4rem)] flex">
+      <div className="h-[calc(100vh-4rem)] flex bg-grid-zinc-900/20">
         <ChatSidebar conversations={mockConversations} />
         <div className="flex-1 flex flex-col">{children}</div>
       </div>

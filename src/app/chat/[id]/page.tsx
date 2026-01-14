@@ -55,8 +55,8 @@ export default function SingleChatPage() {
       altText="Profile picture"
       onClose={() => setPreviewImageUrl(null)} 
     />
-    <div className="flex flex-col h-full bg-card">
-      <header className="flex items-center p-3 border-b">
+    <div className="flex flex-col h-full bg-card/30 backdrop-blur-xl">
+      <header className="flex items-center p-3 border-b border-white/10 bg-black/20">
         <Button asChild variant="ghost" size="icon" className="md:hidden mr-2">
             <Link href="/chat">
                 <ArrowLeft />

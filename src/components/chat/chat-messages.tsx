@@ -53,10 +53,10 @@ export function ChatMessages({ messages, onImageClick }: ChatMessagesProps) {
               )}
               <div
                 className={cn(
-                  'max-w-xs md:max-w-md lg:max-w-lg rounded-2xl px-4 py-2',
+                  'max-w-xs md:max-w-md lg:max-w-lg rounded-2xl px-4 py-2 border border-white/10',
                   isSender
-                    ? 'bg-primary text-primary-foreground rounded-br-none'
-                    : 'bg-muted rounded-bl-none',
+                    ? 'bg-primary/80 text-primary-foreground rounded-br-none backdrop-blur-sm'
+                    : 'bg-muted/50 rounded-bl-none backdrop-blur-sm',
                   {'p-1': message.imageUrl}
                 )}
               >

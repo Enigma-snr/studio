@@ -19,14 +19,14 @@ export function ChatSidebar({ conversations }: ChatSidebarProps) {
 
   return (
     <div className={cn(
-        "bg-background border-r h-full w-full md:w-80 lg:w-96 flex-col",
+        "bg-black/20 backdrop-blur-lg border-r border-white/10 h-full w-full md:w-80 lg:w-96 flex-col",
         pathname === '/chat' ? 'flex' : 'hidden md:flex'
         )}>
       <div className="p-3">
         <h2 className="text-xl font-bold font-headline mb-3">Chats</h2>
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search messages..." className="pl-8" />
+          <Input placeholder="Search messages..." className="pl-8 bg-transparent" />
         </div>
       </div>
       <ScrollArea className="flex-1">
@@ -41,8 +41,8 @@ export function ChatSidebar({ conversations }: ChatSidebarProps) {
                 className={cn(
                   'flex items-center gap-3 p-3 mx-2 my-1 rounded-lg transition-colors',
                   isActive
-                    ? 'bg-primary text-primary-foreground'
-                    : 'hover:bg-muted'
+                    ? 'bg-primary/80'
+                    : 'hover:bg-muted/50'
                 )}
               >
                 <Avatar>

@@ -33,7 +33,7 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
     };
 
   return (
-    <div className="p-3 border-t bg-background">
+    <div className="p-3 border-t border-white/10 bg-black/20">
         <form className="flex items-center gap-2" onSubmit={handleSubmit}>
           <input 
             type="file" 
@@ -49,7 +49,7 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
             autoComplete="off"
             name="message"
             placeholder="Type a message..."
-            className="flex-1"
+            className="flex-1 bg-transparent"
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
           />
