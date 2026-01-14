@@ -24,6 +24,7 @@ import { doc } from 'firebase/firestore';
 import type { Customer, Provider } from '@/lib/types';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import Link from 'next/link';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
@@ -144,14 +145,27 @@ export function SignUpForm() {
       });
       router.push('/dashboard');
     } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Sign Up Failed',
-        description:
-          error.code === 'auth/email-already-in-use'
-            ? 'This email is already registered.'
-            : error.message,
-      });
+      if (error.code === 'auth/email-already-in-use') {
+        toast({
+            variant: "destructive",
+            title: "Email Already in Use",
+            description: (
+            <span>
+                This email is already taken. Please{' '}
+                <Link href="/" className="underline font-bold">
+                log in
+                </Link>{' '}
+                or use a new email.
+            </span>
+            ),
+        });
+      } else {
+        toast({
+            variant: 'destructive',
+            title: 'Sign Up Failed',
+            description: error.message,
+        });
+      }
     } finally {
       setIsLoading(false);
     }
