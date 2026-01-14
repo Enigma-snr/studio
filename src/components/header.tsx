@@ -11,19 +11,21 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { LayoutGrid, LogOut, MessageSquare, Wrench } from 'lucide-react';
+import { LayoutGrid, LogOut, MessageSquare, Moon, Sun, Wrench } from 'lucide-react';
 import { Logo } from './logo';
 import { useRouter } from 'next/navigation';
 import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import type { UserProfile } from '@/lib/types';
 import { doc } from 'firebase/firestore';
+import { useTheme } from 'next-themes';
 
 export function Header() {
   const { user, isUserLoading } = useUser();
   const auth = useUser().auth;
   const firestore = useFirestore();
   const router = useRouter();
+  const { setTheme, theme } = useTheme();
 
   const userProfileRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),
@@ -69,6 +71,15 @@ export function Header() {
           )}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-4">
+           <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+          >
+            <Sun className="h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+            <Moon className="absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+            <span className="sr-only">Toggle theme</span>
+          </Button>
           {isUserLoading ? null : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -101,12 +112,6 @@ export function Header() {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/dashboard">
-                    <LayoutGrid className="mr-2 h-4 w-4" />
-                    <span>Dashboard</span>
-                  </Link>
-                </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href="/chat">
                     <MessageSquare className="mr-2 h-4 w-4" />
