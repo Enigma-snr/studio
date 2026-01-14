@@ -4,6 +4,7 @@ export type UserRole = 'customer' | 'provider';
 
 export interface UserProfile {
   uid: string;
+  id: string;
   email: string;
   name: string;
   displayName: string;
@@ -16,7 +17,6 @@ export interface Customer extends UserProfile {
 }
 
 export interface Provider extends UserProfile {
-  id: string; // id is the same as uid for providers
   role: 'provider';
   category: string;
   location: string;
