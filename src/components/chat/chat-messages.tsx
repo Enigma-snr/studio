@@ -10,9 +10,10 @@ import Image from 'next/image';
 
 interface ChatMessagesProps {
   messages: Message[];
+  onImageClick: (imageUrl: string) => void;
 }
 
-export function ChatMessages({ messages }: ChatMessagesProps) {
+export function ChatMessages({ messages, onImageClick }: ChatMessagesProps) {
   const { user } = useAuth();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   
@@ -43,10 +44,12 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
               )}
             >
               {!isSender && (
-                <Avatar className="h-8 w-8">
-                  {userImage && <AvatarImage src={userImage.imageUrl} />}
-                  <AvatarFallback>{message.senderName.charAt(0)}</AvatarFallback>
-                </Avatar>
+                 <button onClick={() => userImage?.imageUrl && onImageClick(userImage.imageUrl)}>
+                    <Avatar className="h-8 w-8">
+                    {userImage && <AvatarImage src={userImage.imageUrl} />}
+                    <AvatarFallback>{message.senderName.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                </button>
               )}
               <div
                 className={cn(
@@ -59,20 +62,24 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
               >
                 {message.text && <p className="text-sm">{message.text}</p>}
                 {message.imageUrl && (
-                    <Image 
-                        src={message.imageUrl} 
-                        alt="Uploaded image" 
-                        width={250} 
-                        height={250} 
-                        className="rounded-xl object-cover" 
-                    />
+                    <button onClick={() => onImageClick(message.imageUrl!)} className="w-full">
+                        <Image 
+                            src={message.imageUrl} 
+                            alt="Uploaded image" 
+                            width={250} 
+                            height={250} 
+                            className="rounded-xl object-cover w-full h-auto" 
+                        />
+                    </button>
                 )}
               </div>
               {isSender && (
-                <Avatar className="h-8 w-8">
-                  {userImage && <AvatarImage src={userImage.imageUrl} />}
-                  <AvatarFallback>{user?.displayName?.charAt(0)}</AvatarFallback>
-                </Avatar>
+                 <button onClick={() => userImage?.imageUrl && onImageClick(userImage.imageUrl)}>
+                    <Avatar className="h-8 w-8">
+                    {userImage && <AvatarImage src={userImage.imageUrl} />}
+                    <AvatarFallback>{user?.displayName?.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                </button>
               )}
             </div>
           );
