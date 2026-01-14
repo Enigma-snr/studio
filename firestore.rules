@@ -203,7 +203,7 @@ service cloud.firestore {
         allow list: if isChatParticipant(chatSessionId);
         allow create: if isChatParticipant(chatSessionId) && request.resource.data.senderId == request.auth.uid;
         allow update: if isChatParticipant(chatSessionId) && isExistingOwner(resource.data.senderId);
-        allow delete: if isChatParticipant(chatSessionI`
+        allow delete: if isChatParticipant(chatSessionId);
       }
     }
   }
