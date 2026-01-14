@@ -8,7 +8,7 @@ import { CategoryFilters } from '@/components/providers/category-filters';
 import { Search } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 
 export default function DashboardClient() {
   const searchParams = useSearchParams();
@@ -22,22 +22,28 @@ export default function DashboardClient() {
     () => (firestore ? collection(firestore, 'providers') : null),
     [firestore]
   );
-  const { data: providers, isLoading } = useCollection<Provider>(providersRef);
+
+  const providersQuery = useMemoFirebase(() => {
+    if (!providersRef) return null;
+    if (selectedCategory === 'All') {
+      return providersRef;
+    }
+    return query(providersRef, where('category', '==', selectedCategory));
+  }, [providersRef, selectedCategory]);
+
+  const { data: providers, isLoading } = useCollection<Provider>(providersQuery);
 
   const filteredProviders =
     providers?.filter((provider) => {
       if (!provider || !provider.name) {
         return false;
       }
-
-      const matchesCategory =
-        selectedCategory === 'All' || provider.category === selectedCategory;
       const matchesSearch =
         provider.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         provider.specialties.some((s) =>
           s.toLowerCase().includes(searchTerm.toLowerCase())
         );
-      return matchesCategory && matchesSearch;
+      return matchesSearch;
     }) ?? [];
 
   return (
@@ -57,7 +63,7 @@ export default function DashboardClient() {
             <Input
               type="search"
               placeholder="Search by name or specialty (e.g., 'residential wiring')"
-              className="pl-10"
+              className="pl-10 bg-background/50"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />

@@ -1,10 +1,11 @@
 'use client';
 
-import { useUser } from '@/firebase';
+import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import type { UserRole } from '@/lib/types';
+import type { UserProfile, UserRole } from '@/lib/types';
 import { Skeleton } from '../ui/skeleton';
+import { doc } from 'firebase/firestore';
 
 interface AuthGuardProps {
   children: React.ReactNode;
@@ -15,26 +16,32 @@ export default function AuthGuard({
   children,
   requiredRole,
 }: AuthGuardProps) {
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading: isAuthLoading } = useUser();
   const router = useRouter();
+  const firestore = useFirestore();
+
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userProfileRef);
+
+  const isLoading = isAuthLoading || isProfileLoading;
 
   useEffect(() => {
-    if (isUserLoading) return;
+    if (isLoading) return;
 
     if (!user) {
       router.push('/');
       return;
     }
-    // We can't check role without the user document from firestore.
-    // This logic should be moved to a component that has access to the firestore user document.
-    // For now, we'll assume if a requiredRole is passed, we need to check it.
-    // A more robust solution would involve fetching the user's profile from Firestore.
-    // if (requiredRole && user.role !== requiredRole) {
-    //   router.push('/dashboard'); // or a dedicated 'unauthorized' page
-    // }
-  }, [user, isUserLoading, router, requiredRole]);
+    
+    if (requiredRole && userProfile?.role !== requiredRole) {
+      router.push('/dashboard'); 
+    }
+  }, [user, userProfile, isLoading, router, requiredRole]);
 
-  if (isUserLoading || !user) {
+  if (isLoading || !user || (requiredRole && userProfile?.role !== requiredRole)) {
     return (
         <div className="w-full h-full p-8">
             <div className="space-y-4">
@@ -49,6 +56,5 @@ export default function AuthGuard({
     );
   }
 
-  // A full solution would check the firestore role here before rendering
   return <>{children}</>;
 }

@@ -37,13 +37,13 @@ export default function HomePage() {
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] p-4 bg-grid-zinc-900/20">
-      <Card className="w-full max-w-md mx-auto animate-fade-in-up bg-card/50 backdrop-blur-xl border-white/10">
+      <Card className="w-full max-w-md mx-auto animate-fade-in-up bg-card/50 backdrop-blur-2xl border-white/10">
         <CardHeader className="text-center">
             <div className="flex justify-center items-center gap-3 mb-4">
                 <Logo />
                 <CardTitle className="text-3xl font-bold tracking-tighter">ProConnect Hub</CardTitle>
             </div>
-          <CardDescription className='text-lg'>
+          <CardDescription className='text-lg text-muted-foreground'>
             Sign in to connect with service professionals.
           </CardDescription>
         </CardHeader>

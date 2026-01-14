@@ -11,7 +11,7 @@ interface ProviderCardProps {
 
 export function ProviderCard({ provider }: ProviderCardProps) {
   return (
-    <Card className="flex flex-col h-full transition-all duration-300 ease-in-out hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-1">
+    <Card className="flex flex-col h-full transition-all duration-300 ease-in-out hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1 bg-card/50 backdrop-blur-2xl border-white/10">
       <CardHeader className="flex-row gap-4 items-center">
         <Avatar className="h-16 w-16 border-2 border-primary/20">
           {provider.photoURL && <AvatarImage src={provider.photoURL} alt={provider.name} />}

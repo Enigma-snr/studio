@@ -1,14 +1,14 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { notFound, useParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { ArrowLeft, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { ChatMessages } from '@/components/chat/chat-messages';
 import { ChatInput } from '@/components/chat/chat-input';
-import type { Message, Provider, User } from '@/lib/types';
+import type { Message, Provider, UserProfile } from '@/lib/types';
 import { ImagePreview } from '@/components/image-preview';
 import {
   useUser,
@@ -17,8 +17,9 @@ import {
   useMemoFirebase,
   addDocumentNonBlocking,
   useCollection,
+  updateDocumentNonBlocking,
 } from '@/firebase';
-import { doc, collection } from 'firebase/firestore';
+import { doc, collection, serverTimestamp } from 'firebase/firestore';
 
 export default function SingleChatPage() {
   const params = useParams();
@@ -32,13 +33,18 @@ export default function SingleChatPage() {
     () => (id && firestore ? doc(firestore, `users/${id}`) : null),
     [id, firestore]
   );
-  const { data: otherUser } = useDoc<User>(otherUserRef);
+  const { data: otherUser } = useDoc<UserProfile>(otherUserRef);
 
   // Determine the chat session ID by sorting user UIDs
   const chatSessionId = useMemo(() => {
     if (!currentUser || !id) return null;
     return [currentUser.uid, id].sort().join('_');
   }, [currentUser, id]);
+  
+  const chatSessionRef = useMemoFirebase(
+    () => chatSessionId && firestore ? doc(firestore, 'chat_sessions', chatSessionId) : null,
+    [chatSessionId, firestore]
+  );
 
   const messagesRef = useMemoFirebase(
     () =>
@@ -49,11 +55,11 @@ export default function SingleChatPage() {
   );
 
   // Use the useCollection hook to get real-time messages
-  const { data: messages } = useCollection<Message>(messagesRef);
+  const { data: messages } = useCollection<Message>(messagesRef, {orderBy: 'timestamp'});
 
   const providerRef = useMemoFirebase(
-    () => (firestore ? doc(firestore, `providers/${id}`) : null),
-    [firestore, id]
+    () => (firestore && otherUser?.role === 'provider' ? doc(firestore, `providers/${id}`) : null),
+    [firestore, id, otherUser]
   );
   const { data: provider } = useDoc<Provider>(providerRef);
 
@@ -62,7 +68,7 @@ export default function SingleChatPage() {
   }
   
   const handleSendMessage = (text: string, imageUrl?: string) => {
-    if (!currentUser || !messagesRef) return;
+    if (!currentUser || !messagesRef || !chatSessionRef) return;
     if (!text.trim() && !imageUrl) return;
 
     const newMessage: Omit<Message, 'id'> = {
@@ -70,10 +76,16 @@ export default function SingleChatPage() {
       imageUrl,
       senderId: currentUser.uid,
       senderName: currentUser.displayName || 'Me',
-      timestamp: new Date(),
+      timestamp: serverTimestamp(),
     };
     
     addDocumentNonBlocking(messagesRef, newMessage);
+
+    // Update the last message in the chat session for the sidebar
+    updateDocumentNonBlocking(chatSessionRef, {
+        lastMessage: text || 'Image',
+        lastMessageTimestamp: serverTimestamp(),
+    })
   };
 
   return (
@@ -83,8 +95,8 @@ export default function SingleChatPage() {
         altText="Profile picture"
         onClose={() => setPreviewImageUrl(null)}
       />
-      <div className="flex flex-col h-full bg-card/30 backdrop-blur-xl">
-        <header className="flex items-center p-3 border-b border-white/10 bg-black/20">
+      <div className="flex flex-col h-full bg-card/50 backdrop-blur-2xl">
+        <header className="flex items-center p-3 border-b border-white/10 bg-black/30 backdrop-blur-lg">
           <Button
             asChild
             variant="ghost"
@@ -103,7 +115,7 @@ export default function SingleChatPage() {
                   <AvatarFallback>{otherUser.displayName?.charAt(0)}</AvatarFallback>
                 </Avatar>
               </button>
-              <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-white" />
+              <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-background" />
             </div>
             <div>
               <p className="font-semibold">{otherUser.displayName}</p>

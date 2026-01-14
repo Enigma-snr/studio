@@ -11,25 +11,34 @@ import {
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { LayoutGrid, LogOut, MessageSquare, User, Wrench } from 'lucide-react';
+import { LayoutGrid, LogOut, MessageSquare, Wrench } from 'lucide-react';
 import { Logo } from './logo';
 import { useRouter } from 'next/navigation';
-import { useUser, useAuth as useFirebaseAuth } from '@/firebase';
+import { useUser, useDoc, useFirestore, useMemoFirebase } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import type { UserProfile } from '@/lib/types';
+import { doc } from 'firebase/firestore';
 
 export function Header() {
   const { user, isUserLoading } = useUser();
-  const auth = useFirebaseAuth();
+  const auth = useUser().auth;
+  const firestore = useFirestore();
   const router = useRouter();
 
+  const userProfileRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile } = useDoc<UserProfile>(userProfileRef);
+
   const handleLogout = async () => {
+    if (!auth) return;
     await signOut(auth);
     router.push('/');
   };
 
-  const userImage = user?.photoURL;
-  // Can't know role from firebase auth user, need firestore doc.
-  // const userRole = (user as any)?.role; // This is not reliable
+  const userImage = userProfile?.photoURL || user?.photoURL;
+  const userRole = userProfile?.role;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-background/80 backdrop-blur-xl">
@@ -55,14 +64,7 @@ export function Header() {
               >
                 Messages
               </Link>
-              {/* This role check is not reliable with only Firebase Auth */}
-              {/* {userRole === 'provider' && <Link href="/profile" className="transition-colors hover:text-foreground/80 text-foreground/60">My Profile</Link>} */}
-              <Link
-                href="/profile"
-                className="transition-colors hover:text-foreground/80 text-foreground/60"
-              >
-                My Profile
-              </Link>
+              {userRole === 'provider' && <Link href="/profile" className="transition-colors hover:text-foreground/80 text-foreground/60">My Profile</Link>}
             </>
           )}
         </nav>
@@ -111,14 +113,14 @@ export function Header() {
                     <span>Messages</span>
                   </Link>
                 </DropdownMenuItem>
-                {/* {userRole === 'provider' && ( */}
+                {userRole === 'provider' && (
                   <DropdownMenuItem asChild>
                     <Link href="/profile">
                       <Wrench className="mr-2 h-4 w-4" />
                       <span>Edit Profile</span>
                     </Link>
                   </DropdownMenuItem>
-                {/* )} */}
+                )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut className="mr-2 h-4 w-4" />

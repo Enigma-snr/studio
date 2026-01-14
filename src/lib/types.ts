@@ -2,7 +2,7 @@ import { Timestamp } from 'firebase/firestore';
 
 export type UserRole = 'customer' | 'provider';
 
-export interface BaseUser {
+export interface UserProfile {
   uid: string;
   email: string;
   name: string;
@@ -11,12 +11,12 @@ export interface BaseUser {
   role: UserRole;
 }
 
-export interface Customer extends BaseUser {
+export interface Customer extends UserProfile {
   role: 'customer';
 }
 
-export interface Provider extends BaseUser {
-  id?: string; // id is the same as uid for providers
+export interface Provider extends UserProfile {
+  id: string; // id is the same as uid for providers
   role: 'provider';
   category: string;
   location: string;

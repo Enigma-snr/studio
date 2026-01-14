@@ -3,7 +3,8 @@
 import AuthGuard from '@/components/auth/auth-guard';
 import { ChatSidebar } from '@/components/chat/chat-sidebar';
 import { useUser, useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import type { Conversation } from '@/lib/types';
+import { collection, query, where, orderBy } from 'firebase/firestore';
 
 export default function ChatLayout({
   children,
@@ -21,12 +22,12 @@ export default function ChatLayout({
   const userChatsQuery = useMemoFirebase(
     () =>
       user && chatSessionsRef
-        ? query(chatSessionsRef, where('participants', 'array-contains', user.uid))
+        ? query(chatSessionsRef, where('participants', 'array-contains', user.uid), orderBy('lastMessageTimestamp', 'desc'))
         : null,
     [user, chatSessionsRef]
   );
 
-  const { data: conversations } = useCollection(userChatsQuery);
+  const { data: conversations } = useCollection<Conversation>(userChatsQuery);
 
   return (
     <AuthGuard>

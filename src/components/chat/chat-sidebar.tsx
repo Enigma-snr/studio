@@ -22,12 +22,12 @@ export function ChatSidebar({ conversations }: ChatSidebarProps) {
   return (
     <div
       className={cn(
-        'bg-black/20 backdrop-blur-lg border-r border-white/10 h-full w-full md:w-80 lg:w-96 flex-col',
+        'bg-black/20 backdrop-blur-xl border-r border-white/10 h-full w-full md:w-80 lg:w-96 flex-col',
         pathname === '/chat' ? 'flex' : 'hidden md:flex'
       )}
     >
       <div className="p-3">
-        <h2 className="text-xl font-bold font-headline mb-3">Chats</h2>
+        <h2 className="text-xl font-bold font-headline mb-3 px-1">Chats</h2>
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <Input
@@ -56,13 +56,16 @@ export function ChatSidebar({ conversations }: ChatSidebarProps) {
                 href={`/chat/${otherUserId}`}
                 className={cn(
                   'flex items-center gap-3 p-3 mx-2 my-1 rounded-lg transition-colors',
-                  isActive ? 'bg-primary/80' : 'hover:bg-muted/50'
+                  isActive ? 'bg-primary/90' : 'hover:bg-muted/50'
                 )}
               >
-                <Avatar>
-                  {otherUserDetails?.photoURL && <AvatarImage src={otherUserDetails.photoURL} alt={otherUserDetails.displayName} />}
-                  <AvatarFallback>{otherUserDetails?.displayName?.charAt(0)}</AvatarFallback>
-                </Avatar>
+                <div className='relative'>
+                    <Avatar>
+                        {otherUserDetails?.photoURL && <AvatarImage src={otherUserDetails.photoURL} alt={otherUserDetails.displayName} />}
+                        <AvatarFallback>{otherUserDetails?.displayName?.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                     <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-green-500 ring-2 ring-background" />
+                </div>
                 <div className="flex-1 overflow-hidden">
                   <div className="flex justify-between items-baseline">
                     <p className="font-semibold truncate">
