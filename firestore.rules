@@ -17,9 +17,9 @@
  * respective chat session.
  *
  * Key Security Decisions:
- * - User profile data in `/customers` and `/providers` is strictly private.
- *   Only the authenticated owner of a profile can read or write their own data.
- *   Listing of users is disabled to prevent data scraping.
+ * - User profile data in `/customers` and `/providers` is strictly private for write operations.
+ *   Only the authenticated owner of a profile can write to their own data.
+ * - Provider profiles are publicly readable to allow customers to browse services.
  * - Chat sessions are secured by checking for participation. A user must be
  *   either the `customerId` or `providerId` on a `chat_sessions` document to
  *   access it or its `messages` subcollection.
@@ -113,8 +113,7 @@ service cloud.firestore {
      * @principle Restricts access to a user's own data tree.
      */
     match /providers/{providerId} {
-      allow get: if isOwner(providerId);
-      allow list: if false;
+      allow get, list: if isSignedIn();
       allow create: if isOwner(providerId) && request.resource.data.id == providerId;
       allow update: if isExistingOwner(providerId) && request.resource.data.id == resource.data.id;
       allow delete: if isExistingOwner(providerId);
