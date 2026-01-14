@@ -78,13 +78,27 @@ service cloud.firestore {
      */
     function isChatParticipant(chatSessionId) {
       let sessionData = get(/databases/$(database)/documents/chat_sessions/$(chatSessionId)).data;
-      return isSignedIn() && (request.auth.uid == sessionData.customerId || request.auth.uid == sessionData.providerId);
+      return isSignedIn() && (request.auth.uid == sessionData.customerId || request.auth.uid == sessionData.providerId || sessionData.participants.hasAny([request.auth.uid]));
     }
 
 
     // --------------------------------------------------------------------
     // User Data Collections
     // --------------------------------------------------------------------
+     /**
+     * @description Generic user profile, accessible for reads by any authenticated user.
+     * @path /users/{userId}
+     * @allow (get) Any signed-in user can read any user's profile (needed for chat).
+     * @allow (create, update) A user can only write to their own profile.
+     * @principle Allows public read for collaborative features, but write access is owner-only.
+     */
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
 
     /**
      * @description Controls access to customer profiles.
@@ -98,8 +112,8 @@ service cloud.firestore {
     match /customers/{customerId} {
       allow get: if isOwner(customerId);
       allow list: if false;
-      allow create: if isOwner(customerId) && request.resource.data.id == customerId;
-      allow update: if isExistingOwner(customerId) && request.resource.data.id == resource.data.id;
+      allow create: if isOwner(customerId) && request.resource.data.uid == customerId;
+      allow update: if isExistingOwner(customerId) && request.resource.data.uid == resource.data.uid;
       allow delete: if isExistingOwner(customerId);
     }
 
@@ -114,8 +128,8 @@ service cloud.firestore {
      */
     match /providers/{providerId} {
       allow get, list: if isSignedIn();
-      allow create: if isOwner(providerId) && request.resource.data.id == providerId;
-      allow update: if isExistingOwner(providerId) && request.resource.data.id == resource.data.id;
+      allow create: if isOwner(providerId) && request.resource.data.uid == providerId;
+      allow update: if isExistingOwner(providerId) && request.resource.data.uid == resource.data.uid;
       allow delete: if isExistingOwner(providerId);
     }
 
@@ -169,11 +183,11 @@ service cloud.firestore {
      * @principle Restricts access to participants of a shared resource (Closed Collaborators).
      */
     match /chat_sessions/{chatSessionId} {
-      allow get: if isSignedIn() && (isOwner(resource.data.customerId) || isOwner(resource.data.providerId));
-      allow list: if false;
-      allow create: if isSignedIn() && (request.resource.data.customerId == request.auth.uid || request.resource.data.providerId == request.auth.uid);
-      allow update: if resource != null && (isOwner(resource.data.customerId) || isOwner(resource.data.providerId));
-      allow delete: if resource != null && (isOwner(resource.data.customerId) || isOwner(resource.data.providerId));
+      allow get: if isSignedIn() && (isOwner(resource.data.customerId) || isOwner(resource.data.providerId) || resource.data.participants.hasAny([request.auth.uid]));
+      allow list: if isSignedIn() && request.query.where.to_list().size() > 0 && request.query.where.to_list()[0][0] == "participants" && request.query.where.to_list()[0][1] == "array-contains" && request.query.where.to_list()[0][2] == request.auth.uid;
+      allow create: if isSignedIn() && (request.resource.data.customerId == request.auth.uid || request.resource.data.providerId == request.auth.uid || request.resource.data.participants.hasAny([request.auth.uid]));
+      allow update: if resource != null && (isOwner(resource.data.customerId) || isOwner(resource.data.providerId) || resource.data.participants.hasAny([request.auth.uid]));
+      allow delete: if resource != null && (isOwner(resource.data.customerId) || isOwner(resource.data.providerId) || resource.data.participants.hasAny([request.auth.uid]));
 
       /**
        * @description Secures messages within a chat session.
@@ -189,8 +203,10 @@ service cloud.firestore {
         allow list: if isChatParticipant(chatSessionId);
         allow create: if isChatParticipant(chatSessionId) && request.resource.data.senderId == request.auth.uid;
         allow update: if isChatParticipant(chatSessionId) && isExistingOwner(resource.data.senderId);
-        allow delete: if isChatParticipant(chatSessionId) && isExistingOwner(resource.data.senderId);
+        allow delete: if isChatParticipant(chatSessionI`
       }
     }
   }
 }
+
+    
