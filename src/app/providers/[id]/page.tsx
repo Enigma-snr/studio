@@ -9,8 +9,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
 import { ImagePreview } from '@/components/image-preview';
-import { useDoc, useFirestore, useMemoFirebase, useUser } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { useDoc, useFirestore, useMemoFirebase, useUser, setDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import type { Provider } from '@/lib/types';
 import { useRouter } from 'next/navigation';
 
@@ -35,8 +35,8 @@ export default function ProviderProfilePage() {
     const chatSessionId = [currentUser.uid, provider.id].sort().join('_');
     const chatSessionRef = doc(firestore, 'chat_sessions', chatSessionId);
 
-    // Create a chat session if it doesn't exist
-    await setDoc(chatSessionRef, {
+    // Create a chat session if it doesn't exist. Non-blocking to allow immediate navigation.
+    setDocumentNonBlocking(chatSessionRef, {
         id: chatSessionId,
         participants: [currentUser.uid, provider.id],
         participantDetails: {
@@ -49,7 +49,7 @@ export default function ProviderProfilePage() {
                 photoURL: provider.photoURL,
             }
         },
-        lastMessage: '',
+        lastMessage: 'Chat started!',
         lastMessageTimestamp: new Date(),
     }, { merge: true });
 
@@ -74,7 +74,7 @@ export default function ProviderProfilePage() {
       />
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
-          <Card className="overflow-hidden">
+          <Card className="overflow-hidden bg-card/50 backdrop-blur-2xl border-white/10">
             <CardHeader className="p-0 relative h-48 bg-muted">
               {provider.photoURL && (
                 <button

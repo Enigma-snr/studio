@@ -20,7 +20,7 @@ import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { PhotoUploader } from './photo-uploader';
-import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { useFirestore, updateDocumentNonBlocking, useUser } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 const formSchema = z.object({
@@ -42,6 +42,7 @@ export function ProfileForm({ provider }: ProfileFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const firestore = useFirestore();
+  const { user } = useUser();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -58,10 +59,11 @@ export function ProfileForm({ provider }: ProfileFormProps) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) return;
     setIsLoading(true);
     
-    const providerRef = doc(firestore, 'providers', provider.uid);
-    const userRef = doc(firestore, 'users', provider.uid);
+    const providerRef = doc(firestore, 'providers', user.uid);
+    const userRef = doc(firestore, 'users', user.uid);
 
     const updatedData = {
         ...values,
