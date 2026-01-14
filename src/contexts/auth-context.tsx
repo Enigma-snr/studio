@@ -29,45 +29,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoading(false);
   }, []);
 
-  const login = (email: string, password: string): Promise<void> => {
-    return new Promise(async (resolve, reject) => {
-      setLoading(true);
-      // Simulate API call
-      await new Promise(r => setTimeout(r, 1000));
-      
-      const foundUser = allUsers.find(u => u.email === email);
+  const login = async (email: string, password: string): Promise<void> => {
+    setLoading(true);
+    // Simulate API call
+    await new Promise(r => setTimeout(r, 1000));
+    
+    const foundUser = allUsers.find(u => u.email === email);
 
-      if (foundUser) {
-        sessionStorage.setItem('user', JSON.stringify(foundUser));
-        setUser(foundUser);
-        setLoading(false);
-        resolve();
-      } else {
-        setLoading(false);
-        reject(new Error('User not found'));
-      }
-    });
+    if (foundUser) {
+      sessionStorage.setItem('user', JSON.stringify(foundUser));
+      setUser(foundUser);
+      setLoading(false);
+      return Promise.resolve();
+    } else {
+      setLoading(false);
+      return Promise.reject(new Error('User not found'));
+    }
   };
 
   const signup = async (name: string, email: string, password: string, role: 'customer' | 'provider') => {
-     return new Promise<void>(async (resolve) => {
-      setLoading(true);
-      // Simulate API call
-      await new Promise(r => setTimeout(r, 1000));
-      const newUser: User = {
-          uid: role === 'provider' ? 'provider-uid-new' : 'customer-uid-new',
-          displayName: name,
-          email,
-          photoURL: '',
-          role,
-          // Add provider/customer specific fields if needed
-          ...(role === 'provider' ? { category: 'New Service', location: 'Unknown', rating: 0, reviews: 0, bio: '', specialties: [] } : {})
-      };
-      sessionStorage.setItem('user', JSON.stringify(newUser));
-      setUser(newUser);
-      setLoading(false);
-      resolve();
-    });
+    setLoading(true);
+    // Simulate API call
+    await new Promise(r => setTimeout(r, 1000));
+
+    const existingUser = allUsers.find(u => u.email === email);
+    if (existingUser) {
+        setLoading(false);
+        return Promise.reject(new Error('Email is already in use.'));
+    }
+
+    const newUser: User = {
+        uid: role === 'provider' ? 'provider-uid-new' : 'customer-uid-new',
+        displayName: name,
+        email,
+        photoURL: '',
+        role,
+        ...(role === 'provider' ? { category: 'New Service', location: 'Unknown', rating: 0, reviews: 0, bio: '', specialties: [] } : {})
+    };
+    sessionStorage.setItem('user', JSON.stringify(newUser));
+    setUser(newUser);
+    setLoading(false);
+    return Promise.resolve();
   };
 
   const logout = () => {

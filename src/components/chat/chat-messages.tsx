@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { useAuth } from '@/contexts/auth-context';
 import { useRef, useEffect } from 'react';
+import Image from 'next/image';
 
 interface ChatMessagesProps {
   messages: Message[];
@@ -52,10 +53,20 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                   'max-w-xs md:max-w-md lg:max-w-lg rounded-2xl px-4 py-2',
                   isSender
                     ? 'bg-primary text-primary-foreground rounded-br-none'
-                    : 'bg-muted rounded-bl-none'
+                    : 'bg-muted rounded-bl-none',
+                  {'p-1': message.imageUrl}
                 )}
               >
-                <p className="text-sm">{message.text}</p>
+                {message.text && <p className="text-sm">{message.text}</p>}
+                {message.imageUrl && (
+                    <Image 
+                        src={message.imageUrl} 
+                        alt="Uploaded image" 
+                        width={250} 
+                        height={250} 
+                        className="rounded-xl object-cover" 
+                    />
+                )}
               </div>
               {isSender && (
                 <Avatar className="h-8 w-8">

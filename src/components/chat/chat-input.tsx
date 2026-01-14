@@ -1,15 +1,28 @@
 'use client';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Paperclip, SendHorizonal } from 'lucide-react';
 
 interface ChatInputProps {
-    onSendMessage: (message: string) => void;
+    onSendMessage: (message: string, imageUrl?: string) => void;
 }
 
 export function ChatInput({ onSendMessage }: ChatInputProps) {
     const [inputValue, setInputValue] = useState('');
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (loadEvent) => {
+                const imageUrl = loadEvent.target?.result as string;
+                onSendMessage('', imageUrl);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -22,7 +35,14 @@ export function ChatInput({ onSendMessage }: ChatInputProps) {
   return (
     <div className="p-3 border-t bg-background">
         <form className="flex items-center gap-2" onSubmit={handleSubmit}>
-          <Button variant="ghost" size="icon" type="button">
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            className="hidden" 
+            accept="image/*"
+            onChange={handleFileSelect}
+          />
+          <Button variant="ghost" size="icon" type="button" onClick={() => fileInputRef.current?.click()}>
             <Paperclip className="h-5 w-5" />
           </Button>
           <Input

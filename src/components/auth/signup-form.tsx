@@ -53,11 +53,11 @@ export function SignUpForm() {
         description: "You've been successfully signed up.",
       });
       router.push('/dashboard');
-    } catch (error) {
+    } catch (error: any) {
        toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
-        description: 'Something went wrong. Please try again.',
+        description: error?.message || 'Something went wrong. Please try again.',
       });
     } finally {
         setIsLoading(false);

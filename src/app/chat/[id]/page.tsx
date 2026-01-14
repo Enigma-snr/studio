@@ -29,12 +29,14 @@ export default function SingleChatPage() {
 
   const userImage = placeholderImages.find(p => p.id === conversation.userId);
 
-  const handleSendMessage = (text: string) => {
+  const handleSendMessage = (text: string, imageUrl?: string) => {
     if (!user) return;
+    if (!text && !imageUrl) return;
 
     const newMessage: Message = {
       id: `msg-${Date.now()}`,
       text,
+      imageUrl,
       senderId: user.uid,
       senderName: user.displayName || 'Me',
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),

@@ -29,6 +29,7 @@ export type User = Customer | Provider;
 export interface Message {
     id: string;
     text: string;
+    imageUrl?: string;
     senderId: string;
     senderName: string;
     timestamp: string;
