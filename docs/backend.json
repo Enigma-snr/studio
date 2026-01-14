@@ -227,11 +227,11 @@
           "schema": {
             "$ref": "#/backend/entities/Customer"
           },
-          "description": "Stores customer profiles.  Path-based ownership ensures only the authenticated user (if they match {customerId}) can read/write their own profile data.",
+          "description": "Stores customer profiles. The document ID is the Firebase Auth UID.  Enables path-based access control for user-owned data.",
           "params": [
             {
               "name": "customerId",
-              "description": "The unique identifier for the customer."
+              "description": "The unique ID of the customer, matching the Firebase Auth UID."
             }
           ]
         }
@@ -243,11 +243,11 @@
           "schema": {
             "$ref": "#/backend/entities/Provider"
           },
-          "description": "Stores provider profiles. Path-based ownership ensures only the authenticated user (if they match {providerId}) can read/write their own profile data.",
+          "description": "Stores provider profiles. The document ID is the Firebase Auth UID. Enables path-based access control for user-owned data.",
           "params": [
             {
               "name": "providerId",
-              "description": "The unique identifier for the provider."
+              "description": "The unique ID of the provider, matching the Firebase Auth UID."
             }
           ]
         }
@@ -259,11 +259,11 @@
           "schema": {
             "$ref": "#/backend/entities/Category"
           },
-          "description": "Stores service categories. Publicly readable.",
+          "description": "Stores service categories.  This is a global list with public read access. Write access is restricted to admins.",
           "params": [
             {
               "name": "categoryId",
-              "description": "The unique identifier for the category."
+              "description": "The unique ID of the service category."
             }
           ]
         }
@@ -275,11 +275,11 @@
           "schema": {
             "$ref": "#/backend/entities/ProviderCategory"
           },
-          "description": "Stores the many-to-many relationship between providers and categories.",
+          "description": "Represents the many-to-many relationship between providers and categories. Includes 'providerId' and 'categoryId' fields.",
           "params": [
             {
               "name": "providerCategoryId",
-              "description": "The unique identifier for the provider-category relationship."
+              "description": "The unique ID of the provider-category relationship."
             }
           ]
         }
@@ -291,11 +291,11 @@
           "schema": {
             "$ref": "#/backend/entities/ChatSession"
           },
-          "description": "Stores chat sessions between customers and providers. The `customerId` and `providerId` fields are used to authorize read access for participants.",
+          "description": "Stores chat sessions between customers and providers. Includes 'customerId' and 'providerId' fields. The 'messages' subcollection (defined separately) stores the individual messages.",
           "params": [
             {
               "name": "chatSessionId",
-              "description": "The unique identifier for the chat session."
+              "description": "The unique ID of the chat session."
             }
           ]
         }
@@ -307,20 +307,20 @@
           "schema": {
             "$ref": "#/backend/entities/ChatMessage"
           },
-          "description": "Stores chat messages within a chat session. Inherits authorization from the parent `chat_sessions` document. Denormalizes customerId and providerId from the chat_sessions document to ensure authorization independence for create requests. Includes the `senderId` field for additional security constraints.",
+          "description": "Stores individual chat messages within a chat session. Includes denormalized 'customerId' and 'providerId' from the parent 'chat_sessions' document to ensure Authorization Independence.",
           "params": [
             {
               "name": "chatSessionId",
-              "description": "The unique identifier for the chat session."
+              "description": "The unique ID of the chat session."
             },
             {
               "name": "messageId",
-              "description": "The unique identifier for the message."
+              "description": "The unique ID of the chat message."
             }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the ProConnect Hub application, prioritizing security, scalability, and ease of debugging. It incorporates denormalization to ensure Authorization Independence and structural segregation for clear security postures. The structure facilitates efficient search and discovery, provider profiles, real-time chat, chat history, user roles (Customer/Provider), and provider profile photo uploads.  Authorization Independence is achieved by storing role information directly within relevant documents or subcollections, avoiding the need for `get()` calls in security rules. This enables atomic operations and simplifies debugging.  QAPs are supported through structural segregation (separating data with different access requirements into distinct collections) and the use of membership maps where appropriate."
+    "reasoning": "The Firestore structure is designed to support the ProConnect Hub application, emphasizing secure and scalable data access.  Each top-level collection is designed to be homogenous (Structural Segregation).  We avoid hierarchical authorization dependencies (Authorization Independence) by denormalizing access control data where necessary.  \n\n`customers`: Stores customer profiles.  The document ID is equal to the Firebase Auth UID. This enables path-based access control ( `/customers/{customerId}`) and ensures that only the authenticated user can access their profile data.\n\n`providers`: Stores provider profiles. The document ID is equal to the Firebase Auth UID. This enables path-based access control ( `/providers/{providerId}`).  Includes `profilePhotoURL` to store the image URL from Firebase Storage.\n\n`categories`: Stores service categories.  This is a global list, and access is generally public read. Security rules would likely focus on write access for admins.\n\n`provider_categories`: This collection represents the many-to-many relationship between providers and categories. It includes `providerId` and `categoryId` fields, supporting queries to find providers within a specific category. Data is denormalized to enable atomic creation.\n\n`chat_sessions`: Stores chat sessions between customers and providers. Includes `customerId` and `providerId` fields.  To support Authorization Independence, the `customer` and `provider` documents could include a `chatSessions` array, effectively denormalizing the relationship (although this adds complexity to updates). For chat message access, the `messages` subcollection is key, described below.\n\n`chat_sessions/{chatSessionId}/messages`: This subcollection stores individual chat messages within a chat session.  Each message includes `senderId` and `receiverId`. Authorization rules would ensure that only the customer or provider associated with the `chatSessionId` can read or write messages.  To enforce Authorization Independence and support secure `list` operations, the `chat_sessions` document's `customerId` and `providerId` are copied (denormalized) into each `ChatMessage` document. This allows rules to validate access without `get()` calls to the parent `chat_sessions` document.\n\n**Authorization Independence (Denormalization):**\n\n*   **ChatMessage access:** The `ChatMessage` subcollection is critical.  To guarantee Authorization Independence, the `customerId` and `providerId` are denormalized from the `chat_sessions` document into EACH `ChatMessage` document.  This allows security rules to validate that the user (via `request.auth.uid`) is either the customer or the provider in the chat, *without* needing to read the parent `chat_sessions` document.  This is essential for atomicity in transactions and batches.\n\n**QAPs (Secure List Operations):**\n\n*   The structure enables secure `list` operations on all collections. For example, listing chat messages is secured by the denormalized `customerId` and `providerId` on each message. Listing providers can be secured on the collection level by requiring write access, and ensuring all documents have same security posture.\n\n**Invariants:**\n\n*   Ownership is enforced via path-based rules (`/customers/{customerId}`, `/providers/{providerId}`).\n*   Timestamps (`startTime`, `endTime`, `timestamp`) can be validated in rules to prevent client-side spoofing."
   }
 }

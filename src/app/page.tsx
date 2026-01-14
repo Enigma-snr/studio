@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Logo } from '@/components/logo';
 
 export default function HomePage() {
   const { user, loading } = useAuth();
@@ -20,7 +21,7 @@ export default function HomePage() {
 
   if (loading || user) {
     return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] p-4">
+       <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] p-4">
         <div className="w-full max-w-md mx-auto space-y-6">
           <Skeleton className="h-10 w-3/4 mx-auto" />
           <Skeleton className="h-6 w-full" />
@@ -35,19 +36,22 @@ export default function HomePage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] p-4">
-      <Card className="w-full max-w-md mx-auto">
+    <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] p-4 bg-grid-zinc-900/20">
+      <Card className="w-full max-w-md mx-auto animate-fade-in-up bg-background/80 backdrop-blur-sm">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-headline">Welcome to ProConnect Hub</CardTitle>
-          <CardDescription>
+            <div className="flex justify-center items-center gap-3 mb-4">
+                <Logo />
+                <CardTitle className="text-3xl font-bold tracking-tighter">ProConnect Hub</CardTitle>
+            </div>
+          <CardDescription className='text-lg'>
             Sign in to connect with service professionals.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm />
-          <div className="mt-4 text-center text-sm">
+          <div className="mt-6 text-center text-sm text-muted-foreground">
             Don&apos;t have an account?{' '}
-            <Link href="/signup" className="underline text-primary">
+            <Link href="/signup" className="underline text-primary/80 hover:text-primary transition-colors">
               Sign up
             </Link>
           </div>

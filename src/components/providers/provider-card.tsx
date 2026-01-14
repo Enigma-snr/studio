@@ -15,9 +15,9 @@ export function ProviderCard({ provider }: ProviderCardProps) {
   const profileImage = placeholderImages.find(img => img.id === provider.id);
 
   return (
-    <Card className="flex flex-col h-full transition-shadow duration-300 hover:shadow-lg">
+    <Card className="flex flex-col h-full transition-all duration-300 ease-in-out hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-1">
       <CardHeader className="flex-row gap-4 items-center">
-        <Avatar className="h-16 w-16">
+        <Avatar className="h-16 w-16 border-2 border-primary/20">
           {profileImage && <AvatarImage src={profileImage.imageUrl} alt={provider.name} />}
           <AvatarFallback>{provider.name.charAt(0)}</AvatarFallback>
         </Avatar>
@@ -29,7 +29,7 @@ export function ProviderCard({ provider }: ProviderCardProps) {
       <CardContent className="flex-1 space-y-3">
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-1">
-            <Star className="w-4 h-4 text-accent fill-accent" />
+            <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
             <span className="font-semibold">{provider.rating.toFixed(1)}</span>
             <span className="text-muted-foreground">({provider.reviews} reviews)</span>
           </div>
