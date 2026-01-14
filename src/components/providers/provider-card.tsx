@@ -1,24 +1,20 @@
 import type { Provider } from '@/lib/types';
 import { Card, CardContent, CardFooter, CardHeader } from '../ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import { Badge } from '../ui/badge';
 import { Star, MapPin } from 'lucide-react';
 import { Button } from '../ui/button';
 import Link from 'next/link';
-import { placeholderImages } from '@/lib/placeholder-images';
 
 interface ProviderCardProps {
   provider: Provider;
 }
 
 export function ProviderCard({ provider }: ProviderCardProps) {
-  const profileImage = placeholderImages.find(img => img.id === provider.id);
-
   return (
     <Card className="flex flex-col h-full transition-all duration-300 ease-in-out hover:shadow-lg hover:shadow-primary/10 hover:-translate-y-1">
       <CardHeader className="flex-row gap-4 items-center">
         <Avatar className="h-16 w-16 border-2 border-primary/20">
-          {profileImage && <AvatarImage src={profileImage.imageUrl} alt={provider.name} />}
+          {provider.photoURL && <AvatarImage src={provider.photoURL} alt={provider.name} />}
           <AvatarFallback>{provider.name.charAt(0)}</AvatarFallback>
         </Avatar>
         <div className="flex-1">

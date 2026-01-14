@@ -14,25 +14,31 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { useAuth } from '@/contexts/auth-context';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { useAuth, useFirestore, setDocumentNonBlocking } from '@/firebase';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
+import type { Customer, Provider } from '@/lib/types';
+import { placeholderImages } from '@/lib/placeholder-images';
 
 const formSchema = z.object({
-    name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
-    email: z.string().email({ message: 'Please enter a valid email.' }),
-    password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
-    role: z.enum(['customer', 'provider'], { required_error: 'You need to select a role.'}),
+  name: z.string().min(2, { message: 'Name must be at least 2 characters.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }),
+  password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  role: z.enum(['customer', 'provider'], {
+    required_error: 'You need to select a role.',
+  }),
 });
 
 export function SignUpForm() {
-  const { signup } = useAuth();
+  const auth = useAuth();
+  const firestore = useFirestore();
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
-
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -47,20 +53,73 @@ export function SignUpForm() {
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      await signup(values.name, values.email, values.password, values.role);
+      const userCredential = await createUserWithEmailAndPassword(
+        auth,
+        values.email,
+        values.password
+      );
+      const user = userCredential.user;
+
+      // 1. Update Firebase Auth Profile
+      await updateProfile(user, {
+        displayName: values.name,
+      });
+
+      // 2. Create user document in Firestore
+      if (values.role === 'customer') {
+        const customerDocRef = doc(firestore, 'customers', user.uid);
+        const newCustomer: Customer = {
+          uid: user.uid,
+          name: values.name,
+          displayName: values.name,
+          email: user.email!,
+          photoURL: placeholderImages.find(p => p.id === 'user-1')?.imageUrl || '',
+          role: 'customer',
+        };
+        setDocumentNonBlocking(customerDocRef, newCustomer, { merge: true });
+        
+        const userDocRef = doc(firestore, 'users', user.uid);
+        setDocumentNonBlocking(userDocRef, newCustomer, { merge: true });
+
+
+      } else if (values.role === 'provider') {
+        const providerDocRef = doc(firestore, 'providers', user.uid);
+        const newProvider: Provider = {
+          uid: user.uid,
+          name: values.name,
+          displayName: values.name,
+          email: user.email!,
+          photoURL: placeholderImages.find(p => p.id === 'plumber-1')?.imageUrl || '',
+          role: 'provider',
+          category: 'Uncategorized',
+          location: 'Not specified',
+          rating: 0,
+          reviews: 0,
+          bio: 'I am a new service provider!',
+          specialties: [],
+        };
+        setDocumentNonBlocking(providerDocRef, newProvider, { merge: true });
+        
+        const userDocRef = doc(firestore, 'users', user.uid);
+        setDocumentNonBlocking(userDocRef, newProvider, { merge: true });
+      }
+
       toast({
         title: 'Account Created',
         description: "You've been successfully signed up.",
       });
       router.push('/dashboard');
     } catch (error: any) {
-       toast({
+      toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
-        description: error?.message || 'Something went wrong. Please try again.',
+        description:
+          error.code === 'auth/email-already-in-use'
+            ? 'This email is already registered.'
+            : error.message,
       });
     } finally {
-        setIsLoading(false);
+      setIsLoading(false);
     }
   }
 
@@ -141,7 +200,7 @@ export function SignUpForm() {
           )}
         />
         <Button type="submit" className="w-full" disabled={isLoading}>
-           {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           Create Account
         </Button>
       </form>

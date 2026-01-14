@@ -1,3 +1,5 @@
+import { Timestamp } from 'firebase/firestore';
+
 export type UserRole = 'customer' | 'provider';
 
 export interface BaseUser {
@@ -14,6 +16,7 @@ export interface Customer extends BaseUser {
 }
 
 export interface Provider extends BaseUser {
+  id?: string; // id is the same as uid for providers
   role: 'provider';
   category: string;
   location: string;
@@ -32,15 +35,18 @@ export interface Message {
     imageUrl?: string;
     senderId: string;
     senderName: string;
-    timestamp: string;
+    timestamp: Date | Timestamp;
 }
 
 export interface Conversation {
     id: string;
-    userId: string;
-    userName: string;
-    userAvatar: string;
+    participants: string[];
+    participantDetails: {
+        [key: string]: {
+            displayName: string;
+            photoURL: string;
+        }
+    }
     lastMessage: string;
-    lastMessageTime: string;
-    messages: Message[];
+    lastMessageTimestamp: Timestamp;
 }

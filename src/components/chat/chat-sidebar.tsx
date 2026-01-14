@@ -8,7 +8,8 @@ import { Search } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { Conversation } from '@/lib/types';
-import { placeholderImages } from '@/lib/placeholder-images';
+import { useUser } from '@/firebase';
+import { formatDistanceToNow } from 'date-fns';
 
 interface ChatSidebarProps {
   conversations: Conversation[];
@@ -16,51 +17,66 @@ interface ChatSidebarProps {
 
 export function ChatSidebar({ conversations }: ChatSidebarProps) {
   const pathname = usePathname();
+  const { user: currentUser } = useUser();
 
   return (
-    <div className={cn(
-        "bg-black/20 backdrop-blur-lg border-r border-white/10 h-full w-full md:w-80 lg:w-96 flex-col",
+    <div
+      className={cn(
+        'bg-black/20 backdrop-blur-lg border-r border-white/10 h-full w-full md:w-80 lg:w-96 flex-col',
         pathname === '/chat' ? 'flex' : 'hidden md:flex'
-        )}>
+      )}
+    >
       <div className="p-3">
         <h2 className="text-xl font-bold font-headline mb-3">Chats</h2>
         <div className="relative">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search messages..." className="pl-8 bg-transparent" />
+          <Input
+            placeholder="Search messages..."
+            className="pl-8 bg-transparent"
+          />
         </div>
       </div>
       <ScrollArea className="flex-1">
         <div className="flex flex-col">
           {conversations.map((convo) => {
-            const isActive = pathname === `/chat/${convo.id}`;
-            const userImage = placeholderImages.find(p => p.id === convo.userId);
+            const otherUserId = convo.participants.find(p => p !== currentUser?.uid);
+            if (!otherUserId) return null;
+
+            const otherUserDetails = convo.participantDetails[otherUserId];
+            const isActive = pathname === `/chat/${otherUserId}`;
+            
+            const lastMessageTime = convo.lastMessageTimestamp
+              ? formatDistanceToNow(convo.lastMessageTimestamp.toDate(), { addSuffix: true })
+              : '';
+
+
             return (
               <Link
                 key={convo.id}
-                href={`/chat/${convo.id}`}
+                href={`/chat/${otherUserId}`}
                 className={cn(
                   'flex items-center gap-3 p-3 mx-2 my-1 rounded-lg transition-colors',
-                  isActive
-                    ? 'bg-primary/80'
-                    : 'hover:bg-muted/50'
+                  isActive ? 'bg-primary/80' : 'hover:bg-muted/50'
                 )}
               >
                 <Avatar>
-                  {userImage && <AvatarImage src={userImage.imageUrl} alt={convo.userName} />}
-                  <AvatarFallback>{convo.userName.charAt(0)}</AvatarFallback>
+                  {otherUserDetails?.photoURL && <AvatarImage src={otherUserDetails.photoURL} alt={otherUserDetails.displayName} />}
+                  <AvatarFallback>{otherUserDetails?.displayName?.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 overflow-hidden">
                   <div className="flex justify-between items-baseline">
                     <p className="font-semibold truncate">
-                      {convo.userName}
+                      {otherUserDetails?.displayName}
                     </p>
                     <p
                       className={cn(
                         'text-xs',
-                        isActive ? 'text-primary-foreground/70' : 'text-muted-foreground'
+                        isActive
+                          ? 'text-primary-foreground/70'
+                          : 'text-muted-foreground'
                       )}
                     >
-                      {convo.lastMessageTime}
+                      {lastMessageTime}
                     </p>
                   </div>
                   <p

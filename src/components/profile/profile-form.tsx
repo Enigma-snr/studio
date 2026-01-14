@@ -20,6 +20,8 @@ import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { PhotoUploader } from './photo-uploader';
+import { useFirestore, updateDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Name is too short.' }),
@@ -29,6 +31,7 @@ const formSchema = z.object({
   location: z.string().min(1, { message: 'Location is required.' }),
   bio: z.string().max(500, { message: 'Bio cannot exceed 500 characters.' }),
   specialties: z.string(),
+  photoURL: z.string().url().optional(),
 });
 
 interface ProfileFormProps {
@@ -38,6 +41,7 @@ interface ProfileFormProps {
 export function ProfileForm({ provider }: ProfileFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -49,17 +53,29 @@ export function ProfileForm({ provider }: ProfileFormProps) {
       location: provider.location,
       bio: provider.bio,
       specialties: provider.specialties.join(', '),
+      photoURL: provider.photoURL,
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    console.log({
+    
+    const providerRef = doc(firestore, 'providers', provider.uid);
+    const userRef = doc(firestore, 'users', provider.uid);
+
+    const updatedData = {
         ...values,
         specialties: values.specialties.split(',').map(s => s.trim())
+    };
+
+    // Use non-blocking updates
+    updateDocumentNonBlocking(providerRef, updatedData);
+    updateDocumentNonBlocking(userRef, {
+      name: values.name,
+      displayName: values.name,
+      photoURL: values.photoURL,
     });
+    
     setIsLoading(false);
     toast({
       title: 'Profile Updated',
@@ -70,76 +86,83 @@ export function ProfileForm({ provider }: ProfileFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <PhotoUploader imageUrl={provider.photoURL}/>
+        <PhotoUploader imageUrl={provider.photoURL} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormField
+          <FormField
             control={form.control}
             name="name"
             render={({ field }) => (
-                <FormItem>
+              <FormItem>
                 <FormLabel>Full Name</FormLabel>
                 <FormControl>
-                    <Input placeholder="Your full name" {...field} />
+                  <Input placeholder="Your full name" {...field} />
                 </FormControl>
                 <FormMessage />
-                </FormItem>
+              </FormItem>
             )}
-            />
-            <FormField
+          />
+          <FormField
             control={form.control}
             name="email"
             render={({ field }) => (
-                <FormItem>
+              <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                    <Input type="email" placeholder="Your email address" {...field} disabled />
+                  <Input
+                    type="email"
+                    placeholder="Your email address"
+                    {...field}
+                    disabled
+                  />
                 </FormControl>
-                <FormDescription>
-                    Your email cannot be changed.
-                </FormDescription>
+                <FormDescription>Your email cannot be changed.</FormDescription>
                 <FormMessage />
-                </FormItem>
+              </FormItem>
             )}
-            />
-             <FormField
-              control={form.control}
-              name="phoneNumber"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
-                  <FormControl>
-                    <Input type="tel" placeholder="e.g., 123-456-7890" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
+          />
+          <FormField
+            control={form.control}
+            name="phoneNumber"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Phone Number</FormLabel>
+                <FormControl>
+                  <Input
+                    type="tel"
+                    placeholder="e.g., 123-456-7890"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
             control={form.control}
             name="category"
             render={({ field }) => (
-                <FormItem>
+              <FormItem>
                 <FormLabel>Service Category</FormLabel>
                 <FormControl>
-                    <Input placeholder="e.g., Plumber" {...field} />
+                  <Input placeholder="e.g., Plumber" {...field} />
                 </FormControl>
                 <FormMessage />
-                </FormItem>
+              </FormItem>
             )}
-            />
-            <FormField
+          />
+          <FormField
             control={form.control}
             name="location"
             render={({ field }) => (
-                <FormItem>
+              <FormItem>
                 <FormLabel>Location</FormLabel>
                 <FormControl>
-                    <Input placeholder="e.g., New York, NY" {...field} />
+                  <Input placeholder="e.g., New York, NY" {...field} />
                 </FormControl>
                 <FormMessage />
-                </FormItem>
+              </FormItem>
             )}
-            />
+          />
         </div>
         <FormField
           control={form.control}
@@ -166,7 +189,10 @@ export function ProfileForm({ provider }: ProfileFormProps) {
             <FormItem>
               <FormLabel>Specialties</FormLabel>
               <FormControl>
-                <Input placeholder="Residential Wiring, Panel Upgrades" {...field} />
+                <Input
+                  placeholder="Residential Wiring, Panel Upgrades"
+                  {...field}
+                />
               </FormControl>
               <FormDescription>
                 Enter your specialties, separated by commas.

@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { Button } from './ui/button';
-import { useAuth } from '@/contexts/auth-context';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,17 +14,22 @@ import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { LayoutGrid, LogOut, MessageSquare, User, Wrench } from 'lucide-react';
 import { Logo } from './logo';
 import { useRouter } from 'next/navigation';
+import { useUser, useAuth as useFirebaseAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 export function Header() {
-  const { user, logout, loading } = useAuth();
+  const { user, isUserLoading } = useUser();
+  const auth = useFirebaseAuth();
   const router = useRouter();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await signOut(auth);
     router.push('/');
   };
 
   const userImage = user?.photoURL;
+  // Can't know role from firebase auth user, need firestore doc.
+  // const userRole = (user as any)?.role; // This is not reliable
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-background/80 backdrop-blur-xl">
@@ -37,21 +41,46 @@ export function Header() {
           </span>
         </Link>
         <nav className="flex-1 items-center space-x-6 text-sm font-medium hidden md:flex">
-             {user && (
-                <>
-                    <Link href="/dashboard" className="transition-colors hover:text-foreground/80 text-foreground/60">Dashboard</Link>
-                    <Link href="/chat" className="transition-colors hover:text-foreground/80 text-foreground/60">Messages</Link>
-                    {user.role === 'provider' && <Link href="/profile" className="transition-colors hover:text-foreground/80 text-foreground/60">My Profile</Link>}
-                </>
-             )}
+          {user && (
+            <>
+              <Link
+                href="/dashboard"
+                className="transition-colors hover:text-foreground/80 text-foreground/60"
+              >
+                Dashboard
+              </Link>
+              <Link
+                href="/chat"
+                className="transition-colors hover:text-foreground/80 text-foreground/60"
+              >
+                Messages
+              </Link>
+              {/* This role check is not reliable with only Firebase Auth */}
+              {/* {userRole === 'provider' && <Link href="/profile" className="transition-colors hover:text-foreground/80 text-foreground/60">My Profile</Link>} */}
+              <Link
+                href="/profile"
+                className="transition-colors hover:text-foreground/80 text-foreground/60"
+              >
+                My Profile
+              </Link>
+            </>
+          )}
         </nav>
         <div className="flex flex-1 items-center justify-end space-x-4">
-          {loading ? null : user ? (
+          {isUserLoading ? null : user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                <Button
+                  variant="ghost"
+                  className="relative h-8 w-8 rounded-full"
+                >
                   <Avatar className="h-9 w-9">
-                    {userImage && <AvatarImage src={userImage} alt={user.displayName ?? 'User'} />}
+                    {userImage && (
+                      <AvatarImage
+                        src={userImage}
+                        alt={user.displayName ?? 'User'}
+                      />
+                    )}
                     <AvatarFallback>
                       {user.displayName?.charAt(0).toUpperCase()}
                     </AvatarFallback>
@@ -82,14 +111,14 @@ export function Header() {
                     <span>Messages</span>
                   </Link>
                 </DropdownMenuItem>
-                {user.role === 'provider' && (
+                {/* {userRole === 'provider' && ( */}
                   <DropdownMenuItem asChild>
                     <Link href="/profile">
                       <Wrench className="mr-2 h-4 w-4" />
                       <span>Edit Profile</span>
                     </Link>
                   </DropdownMenuItem>
-                )}
+                {/* )} */}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut className="mr-2 h-4 w-4" />
