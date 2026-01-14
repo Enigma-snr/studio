@@ -1,0 +1,326 @@
+{
+  "entities": {
+    "Customer": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Customer",
+      "type": "object",
+      "description": "Represents a customer in the ProConnect Hub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the customer entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the customer."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the customer."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the customer.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The phone number of the customer."
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the customer."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Provider": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Provider",
+      "type": "object",
+      "description": "Represents a service provider in the ProConnect Hub application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the provider entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the provider."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the provider."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the provider.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The phone number of the provider."
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the provider."
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short biography of the provider."
+        },
+        "specialties": {
+          "type": "array",
+          "description": "An array of specialties offered by the provider.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rating": {
+          "type": "number",
+          "description": "The average rating of the provider."
+        },
+        "profilePhotoURL": {
+          "type": "string",
+          "description": "URL of the provider's profile photo stored in Firebase Storage."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email",
+        "bio",
+        "specialties"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a service category (e.g., Plumbers, Electricians).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the category."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the category."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "ProviderCategory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ProviderCategory",
+      "type": "object",
+      "description": "Represents the many-to-many relationship between providers and categories.",
+      "properties": {
+        "providerId": {
+          "type": "string",
+          "description": "Reference to Provider. (Relationship: Provider N:N Category)"
+        },
+        "categoryId": {
+          "type": "string",
+          "description": "Reference to Category. (Relationship: Provider N:N Category)"
+        }
+      },
+      "required": [
+        "providerId",
+        "categoryId"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a single chat message between a customer and a provider.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Identifier of the user who sent the message (either customer or provider)."
+        },
+        "receiverId": {
+          "type": "string",
+          "description": "Identifier of the user who received the message (either customer or provider)."
+        },
+        "messageText": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The date and time the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "senderId",
+        "receiverId",
+        "messageText",
+        "timestamp"
+      ]
+    },
+    "ChatSession": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatSession",
+      "type": "object",
+      "description": "Represents a chat session between a customer and a provider.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the chat session."
+        },
+        "customerId": {
+          "type": "string",
+          "description": "Reference to Customer. (Relationship: Customer 1:N ChatSession)"
+        },
+        "providerId": {
+          "type": "string",
+          "description": "Reference to Provider. (Relationship: Provider 1:N ChatSession)"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "The date and time the chat session started.",
+          "format": "date-time"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "The date and time the chat session ended.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "customerId",
+        "providerId",
+        "startTime"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/customers/{customerId}",
+        "definition": {
+          "entityName": "Customer",
+          "schema": {
+            "$ref": "#/backend/entities/Customer"
+          },
+          "description": "Stores customer profiles.  Path-based ownership ensures only the authenticated user (if they match {customerId}) can read/write their own profile data.",
+          "params": [
+            {
+              "name": "customerId",
+              "description": "The unique identifier for the customer."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/providers/{providerId}",
+        "definition": {
+          "entityName": "Provider",
+          "schema": {
+            "$ref": "#/backend/entities/Provider"
+          },
+          "description": "Stores provider profiles. Path-based ownership ensures only the authenticated user (if they match {providerId}) can read/write their own profile data.",
+          "params": [
+            {
+              "name": "providerId",
+              "description": "The unique identifier for the provider."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Stores service categories. Publicly readable.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "The unique identifier for the category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/provider_categories/{providerCategoryId}",
+        "definition": {
+          "entityName": "ProviderCategory",
+          "schema": {
+            "$ref": "#/backend/entities/ProviderCategory"
+          },
+          "description": "Stores the many-to-many relationship between providers and categories.",
+          "params": [
+            {
+              "name": "providerCategoryId",
+              "description": "The unique identifier for the provider-category relationship."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chat_sessions/{chatSessionId}",
+        "definition": {
+          "entityName": "ChatSession",
+          "schema": {
+            "$ref": "#/backend/entities/ChatSession"
+          },
+          "description": "Stores chat sessions between customers and providers. The `customerId` and `providerId` fields are used to authorize read access for participants.",
+          "params": [
+            {
+              "name": "chatSessionId",
+              "description": "The unique identifier for the chat session."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/chat_sessions/{chatSessionId}/messages/{messageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores chat messages within a chat session. Inherits authorization from the parent `chat_sessions` document. Denormalizes customerId and providerId from the chat_sessions document to ensure authorization independence for create requests. Includes the `senderId` field for additional security constraints.",
+          "params": [
+            {
+              "name": "chatSessionId",
+              "description": "The unique identifier for the chat session."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for the message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the ProConnect Hub application, prioritizing security, scalability, and ease of debugging. It incorporates denormalization to ensure Authorization Independence and structural segregation for clear security postures. The structure facilitates efficient search and discovery, provider profiles, real-time chat, chat history, user roles (Customer/Provider), and provider profile photo uploads.  Authorization Independence is achieved by storing role information directly within relevant documents or subcollections, avoiding the need for `get()` calls in security rules. This enables atomic operations and simplifies debugging.  QAPs are supported through structural segregation (separating data with different access requirements into distinct collections) and the use of membership maps where appropriate."
+  }
+}

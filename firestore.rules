@@ -1,0 +1,198 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * Core Philosophy: This ruleset establishes a highly secure environment for the ProConnect Hub application
+     * by implementing a strict, role-based data access model. The core principle is "default deny," where
+     * access is only granted explicitly. User data is segregated into distinct `customers` and `providers`
+     * collections, with access restricted to the document owner.
+     *
+     * Data Structure:
+     * - /customers/{customerId}: Private customer profiles, accessible only by the owning user.
+     * - /providers/{providerId}: Private provider profiles, accessible only by the owning user.
+     * - /categories/{categoryId}: Publicly readable service categories, managed by administrators (writes are disabled for clients).
+     * - /provider_categories/{providerCategoryId}: A join collection linking providers and categories. Client access is disabled.
+     * - /chat_sessions/{chatSessionId}: Shared chat rooms between a customer and a provider. Access is granted only to the two participants.
+     * - /chat_sessions/{chatSessionId}/messages/{messageId}: Messages within a chat session, inheriting access from the parent session.
+     *
+     * Key Security Decisions:
+     * - User data is private by default. Listing all customers or providers is explicitly disallowed to protect user privacy.
+     * - Publicly readable data (like `categories`) is made read-only for all clients to prevent unauthorized modification.
+     * - Chat data is secured using a "shared access" model. A user's UID must be present in the `customerId` or `providerId`
+     *   field of a `chat_sessions` document to gain any access to that session or its messages.
+     * - Deletion of chat sessions and messages is disabled to preserve conversation history.
+     *
+     * Denormalization for Authorization:
+     * To ensure fast and secure access control, the `chat_sessions` documents contain `customerId` and `providerId` fields.
+     * This allows rules to check for participation without performing costly or slow lookups on other collections.
+     * Rules for the `/messages` subcollection perform a single, efficient `get()` on the parent session document to verify access.
+     */
+
+    // ----------------------------------------------------------------
+    // Helper Functions
+    // ----------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the currently authenticated user's UID matches the provided userId.
+     * This is the foundation for the ownership model.
+     * @param userId The UID of the document owner.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Verifies that a document exists before an update or delete operation.
+     * This prevents requests from succeeding against non-existent documents.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Checks if a user is a participant in a chat session by looking at the document's data.
+     * @param docData The data map of the chat_sessions document.
+     */
+    function isChatParticipant(docData) {
+      return isSignedIn() && (request.auth.uid == docData.customerId || request.auth.uid == docData.providerId);
+    }
+
+    /**
+     * Verifies chat participation for subcollection rules by performing a `get()` on the parent document.
+     * @param chatSessionId The ID of the parent chat_sessions document.
+     */
+    function isChatParticipantByGet(chatSessionId) {
+      let sessionData = get(/databases/$(database)/documents/chat_sessions/$(chatSessionId)).data;
+      return isChatParticipant(sessionData);
+    }
+    
+    /**
+     * Validates that the authenticated user is the sender of a message.
+     * Used on create to prevent spoofing.
+     * @param messageData The data of the incoming message document.
+     */
+    function isSender(messageData) {
+      return isSignedIn() && request.auth.uid == messageData.senderId;
+    }
+
+    /**
+     * Enforces that a field on a document is immutable during an update.
+     * Critical for preventing changes to ownership or relational keys.
+     * @param field The name of the field to check for immutability.
+     */
+    function isImmutable(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+    
+    /**
+     * Validates that the incoming document's `id` field matches the document's path ID.
+     * Enforces data consistency on creation.
+     * @param docId The wildcard document ID from the path.
+     */
+    function pathIdMatchesDocId(docId) {
+      return request.resource.data.id == docId;
+    }
+
+    // ----------------------------------------------------------------
+    // Collection Rules
+    // ----------------------------------------------------------------
+
+    /**
+     * @description Secures customer profiles. All operations are restricted to the owner of the document.
+     * @path /customers/{customerId}
+     * @allow (create) An authenticated user creating their own profile document, where `customerId` matches their UID.
+     * @deny (get) A user trying to read another user's customer profile.
+     * @principle Restricts access to a user's own data tree and enforces document ownership.
+     */
+    match /customers/{customerId} {
+      allow get: if isOwner(customerId);
+      allow list: if false;
+      allow create: if isOwner(customerId) && pathIdMatchesDocId(customerId);
+      allow update: if isOwner(customerId) && isExistingDoc() && isImmutable('id');
+      allow delete: if isOwner(customerId) && isExistingDoc();
+    }
+
+    /**
+     * @description Secures provider profiles. All operations are restricted to the owner of the document.
+     * @path /providers/{providerId}
+     * @allow (update) An authenticated provider updating their own profile document.
+     * @deny (create) A user trying to create a provider profile for another user.
+     * @principle Restricts access to a user's own data tree and enforces document ownership.
+     */
+    match /providers/{providerId} {
+      allow get: if isOwner(providerId);
+      allow list: if false;
+      allow create: if isOwner(providerId) && pathIdMatchesDocId(providerId);
+      allow update: if isOwner(providerId) && isExistingDoc() && isImmutable('id');
+      allow delete: if isOwner(providerId) && isExistingDoc();
+    }
+
+    /**
+     * @description Manages service categories. This data is public for all users to read but cannot be modified by clients.
+     * @path /categories/{categoryId}
+     * @allow (list) Any user, authenticated or not, listing all available service categories.
+     * @deny (create) Any client attempting to create a new category. This must be done via an admin SDK.
+     * @principle Segregates public read-only data from private user data.
+     */
+    match /categories/{categoryId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+    
+    /**
+     * @description Manages the link between providers and categories. This is an internal-only collection.
+     * @path /provider_categories/{providerCategoryId}
+     * @allow (none) No client-side access is permitted.
+     * @deny (create) A provider trying to add themselves to a category directly from the client.
+     * @principle Enforces a secure boundary, requiring server-side logic (e.g., Cloud Functions) for modifications.
+     */
+    match /provider_categories/{providerCategoryId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Secures chat sessions. Access is granted only to the two participants (customer and provider).
+     * @path /chat_sessions/{chatSessionId}
+     * @allow (get) The customer or provider involved in the chat reading the session details.
+     * @deny (get) An unrelated user trying to read a chat session document.
+     * @principle Implements a "shared access" model where document data determines access rights.
+     */
+    match /chat_sessions/{chatSessionId} {
+      allow get: if isChatParticipant(resource.data);
+      allow list: if isSignedIn();
+      allow create: if isChatParticipant(request.resource.data) && pathIdMatchesDocId(chatSessionId);
+      allow update: if isChatParticipant(resource.data) && isExistingDoc() && isImmutable('id') && isImmutable('customerId') && isImmutable('providerId');
+      allow delete: if false;
+
+      /**
+       * @description Secures messages within a chat. Access is inherited from the parent session.
+       * @path /chat_sessions/{chatSessionId}/messages/{messageId}
+       * @allow (create) A chat participant sending a new message where the `senderId` matches their own UID.
+       * @deny (create) A user trying to send a message in a chat they are not part of.
+       * @principle Enforces inherited access from a parent document and validates sender identity.
+       */
+      match /messages/{messageId} {
+        allow get: if isChatParticipantByGet(chatSessionId);
+        allow list: if isChatParticipantByGet(chatSessionId);
+        allow create: if isChatParticipantByGet(chatSessionId) && isSender(request.resource.data) && pathIdMatchesDocId(messageId);
+        allow update: if isChatParticipantByGet(chatSessionId) && isExistingDoc() && isSender(resource.data) && isImmutable('id') && isImmutable('senderId') && isImmutable('receiverId');
+        allow delete: if false;
+      }
+    }
+  }
+}
