@@ -37,7 +37,7 @@ export default function HomePage() {
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-4rem)] p-4 bg-grid-zinc-900/20">
-      <Card className="w-full max-w-md mx-auto animate-fade-in-up bg-background/80 backdrop-blur-sm">
+      <Card className="w-full max-w-md mx-auto animate-fade-in-up bg-card/50 backdrop-blur-xl border-white/10">
         <CardHeader className="text-center">
             <div className="flex justify-center items-center gap-3 mb-4">
                 <Logo />

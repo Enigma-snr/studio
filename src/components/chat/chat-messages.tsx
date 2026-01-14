@@ -55,8 +55,8 @@ export function ChatMessages({ messages, onImageClick }: ChatMessagesProps) {
                 className={cn(
                   'max-w-xs md:max-w-md lg:max-w-lg rounded-2xl px-4 py-2 border border-white/10',
                   isSender
-                    ? 'bg-primary/80 text-primary-foreground rounded-br-none backdrop-blur-sm'
-                    : 'bg-muted/50 rounded-bl-none backdrop-blur-sm',
+                    ? 'bg-primary/60 text-primary-foreground rounded-br-none backdrop-blur-md'
+                    : 'bg-muted/30 rounded-bl-none backdrop-blur-md',
                   {'p-1': message.imageUrl}
                 )}
               >
