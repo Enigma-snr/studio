@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { notFound, useParams } from 'next/navigation';
-import { ArrowLeft, Phone, Video } from 'lucide-react';
+import { ArrowLeft, Phone } from 'lucide-react';
 import Link from 'next/link';
 import { ChatMessages } from '@/components/chat/chat-messages';
 import { ChatInput } from '@/components/chat/chat-input';
-import { mockConversations } from '@/lib/mock-data';
+import { mockConversations, mockProviders } from '@/lib/mock-data';
 import { placeholderImages } from '@/lib/placeholder-images';
 import type { Message } from '@/lib/types';
 import { useAuth } from '@/contexts/auth-context';
@@ -17,11 +17,12 @@ export default function SingleChatPage() {
   const params = useParams();
   const id = params.id as string;
   const { user } = useAuth();
-  const conversation = mockConversations.find(
-    (c) => c.id === id
-  );
+  
+  // Find both conversation and provider data
+  const conversation = mockConversations.find((c) => c.id === id);
+  const provider = mockProviders.find((p) => p.id === id);
 
-  if (!conversation) {
+  if (!conversation || !provider) {
     notFound();
   }
 
@@ -66,12 +67,13 @@ export default function SingleChatPage() {
           </div>
         </div>
         <div className="ml-auto flex items-center space-x-2">
-          <Button variant="ghost" size="icon">
-            <Phone className="h-5 w-5" />
-          </Button>
-          <Button variant="ghost" size="icon">
-            <Video className="h-5 w-5" />
-          </Button>
+          {provider.phoneNumber && (
+             <Button asChild variant="ghost" size="icon">
+                <a href={`tel:${provider.phoneNumber}`}>
+                  <Phone className="h-5 w-5" />
+                </a>
+              </Button>
+          )}
         </div>
       </header>
 
