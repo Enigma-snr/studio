@@ -18,7 +18,7 @@ export function ImagePreview({
 }: ImagePreviewProps) {
   return (
     <Dialog open={!!imageUrl} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="p-0 bg-transparent border-0 w-auto max-w-[90vw] h-auto max-h-[90vh] flex items-center justify-center">
+      <DialogContent className="p-0 bg-transparent border-0 w-screen h-screen max-w-none flex items-center justify-center rounded-none">
         <VisuallyHidden>
             <DialogTitle>{altText}</DialogTitle>
             <DialogDescription>
@@ -26,7 +26,7 @@ export function ImagePreview({
             </DialogDescription>
         </VisuallyHidden>
         {imageUrl && (
-          <div className="relative w-full h-full max-w-[90vw] max-h-[90vh] aspect-auto">
+          <div className="relative w-full h-full">
             <Image
               src={imageUrl}
               alt={altText}
