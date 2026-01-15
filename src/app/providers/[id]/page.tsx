@@ -4,15 +4,31 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { notFound, useParams } from 'next/navigation';
-import { MessageSquare, Star, MapPin, CheckCircle, Phone } from 'lucide-react';
+import {
+  MessageSquare,
+  Star,
+  MapPin,
+  CheckCircle,
+  Phone,
+  Volume2,
+  Loader2,
+} from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
 import { ImagePreview } from '@/components/image-preview';
-import { useDoc, useFirestore, useMemoFirebase, useUser, setDocumentNonBlocking } from '@/firebase';
+import {
+  useDoc,
+  useFirestore,
+  useMemoFirebase,
+  useUser,
+  setDocumentNonBlocking,
+} from '@/firebase';
 import { doc } from 'firebase/firestore';
 import type { Provider } from '@/lib/types';
 import { useRouter } from 'next/navigation';
+import { generateSpeech } from '@/ai/flows/text-to-speech';
+import { AudioPlayer } from '@/components/audio-player';
 
 export default function ProviderProfilePage() {
   const params = useParams();
@@ -21,6 +37,8 @@ export default function ProviderProfilePage() {
   const router = useRouter();
 
   const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [audioDataUri, setAudioDataUri] = useState<string | null>(null);
+  const [isGeneratingSpeech, setIsGeneratingSpeech] = useState(false);
 
   const firestore = useFirestore();
   const providerRef = useMemoFirebase(
@@ -36,26 +54,49 @@ export default function ProviderProfilePage() {
     const chatSessionRef = doc(firestore, 'chat_sessions', chatSessionId);
 
     // Create a chat session if it doesn't exist. Non-blocking to allow immediate navigation.
-    setDocumentNonBlocking(chatSessionRef, {
+    setDocumentNonBlocking(
+      chatSessionRef,
+      {
         id: chatSessionId,
         participants: [currentUser.uid, provider.id],
         participantDetails: {
-            [currentUser.uid]: {
-                displayName: currentUser.displayName,
-                photoURL: currentUser.photoURL,
-            },
-            [provider.id]: {
-                displayName: provider.name,
-                photoURL: provider.photoURL,
-            }
+          [currentUser.uid]: {
+            displayName: currentUser.displayName,
+            photoURL: currentUser.photoURL,
+          },
+          [provider.id]: {
+            displayName: provider.name,
+            photoURL: provider.photoURL,
+          },
         },
         lastMessage: 'Chat started!',
         lastMessageTimestamp: new Date(),
-    }, { merge: true });
+      },
+      { merge: true }
+    );
 
     router.push(`/chat/${provider.id}`);
   };
 
+  const handleReadAloud = async () => {
+    if (!provider) return;
+    setIsGeneratingSpeech(true);
+    setAudioDataUri(null);
+    try {
+      const textToRead = `
+        Provider name: ${provider.name}.
+        Category: ${provider.category}.
+        About: ${provider.bio}.
+        Specialties include: ${provider.specialties.join(', ')}.
+      `;
+      const { media } = await generateSpeech(textToRead);
+      setAudioDataUri(media);
+    } catch (error) {
+      console.error('Failed to generate speech:', error);
+    } finally {
+      setIsGeneratingSpeech(false);
+    }
+  };
 
   if (isLoading) {
     return <div>Loading...</div>; // TODO: Add skeleton
@@ -67,6 +108,12 @@ export default function ProviderProfilePage() {
 
   return (
     <>
+      {audioDataUri && (
+        <AudioPlayer
+          src={audioDataUri}
+          onClose={() => setAudioDataUri(null)}
+        />
+      )}
       <ImagePreview
         imageUrl={previewImageUrl}
         altText="Profile picture"
@@ -131,6 +178,19 @@ export default function ProviderProfilePage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 mt-4 sm:mt-0 sm:ml-4 flex-shrink-0">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    onClick={handleReadAloud}
+                    disabled={isGeneratingSpeech}
+                  >
+                    {isGeneratingSpeech ? (
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    ) : (
+                      <Volume2 className="mr-2 h-5 w-5" />
+                    )}
+                    Read Aloud
+                  </Button>
                   {provider.phoneNumber && (
                     <Button asChild size="lg" variant="outline">
                       <a href={`tel:${provider.phoneNumber}`}>
